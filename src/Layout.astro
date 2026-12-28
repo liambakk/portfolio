@@ -74,7 +74,9 @@ const { title, back, label = "Room", gallery = false } = Astro.props;
       aria-label="Playback"
       transition:persist="record-control"
     >
-      <img crossorigin="anonymous" id="mini-cover" width="42" height="42" alt="" />
+      <button id="open-player" type="button" aria-label="Open record player" title="Open record player">
+        <img crossorigin="anonymous" id="mini-cover" width="42" height="42" alt="" />
+      </button>
       <div class="now" aria-live="polite" aria-atomic="true">
         <strong id="mini-title"></strong>
         <span id="mini-artist"></span>

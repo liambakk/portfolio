@@ -308,6 +308,17 @@ export async function start() {
   // Detach the scene while reading a detail page and skip WebGL work there.
   const home = q(".room"),
     header = q("header");
+  q("#open-player").onclick = () => {
+    // Opening the deck is a camera change, independent of playback.
+    if (!home.isConnected || leaving) {
+      void navigate("/", { info: { openPlayer: true } });
+      return;
+    }
+    zoom = undefined;
+    hint.hidden = true;
+    change("music");
+    dirty = true;
+  };
   window.addEventListener("resize", () => {
     if (home.isConnected) resize();
   });
@@ -347,6 +358,7 @@ export async function start() {
     };
   });
   document.addEventListener("astro:before-swap", (event) => {
+    if (event.info?.openPlayer) event.newDocument.body.dataset.mode = "music";
     if (pending?.signal === event.signal && !event.signal.aborted) {
       event.newDocument.documentElement.classList.add("opening");
     }
@@ -360,7 +372,8 @@ export async function start() {
     zoom = undefined;
     down = drag = false;
     hint.hidden = true;
-    change(location.search === "?view=about" ? "notebook" : "wide");
+    const initialMode = location.search === "?view=about" ? "notebook" : "wide";
+    change(document.body.dataset.mode === "music" ? "music" : initialMode);
     resize();
     camera.position.copy(aim);
     focus.copy(goal);

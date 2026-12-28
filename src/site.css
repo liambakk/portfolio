@@ -286,6 +286,7 @@ body[data-mode="music"]:has(.room #player) #listen {
   border-radius: 18px;
   view-transition-name: playing-record;
 }
+#open-player,
 #mini-cover {
   border-radius: 10px;
 }
@@ -479,7 +480,7 @@ header nav:not(:focus-within) {
 }
 .pill:hover,
 nav :is(a, button):hover,
-:is(.controls, #listen) button:not(#mini-play, #play, #next):hover {
+:is(.controls, #listen) button:not(#mini-play, #play, #next, #open-player):hover {
   background: linear-gradient(150deg, #ffffffed, #dce2ebaa);
   box-shadow: var(--rim);
 }
