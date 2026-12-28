@@ -1,3 +1,4 @@
+import { mobileShimmer } from "./shimmer";
 import { email } from "./about";
 import { prints } from "./prints";
 import { navigate, supportsViewTransitions } from "astro:transitions/client";
@@ -67,6 +68,7 @@ export async function start() {
     titles[slug] = title;
     paths[slug] = "/" + slug + "/";
   }
+  const shimmer = mobileShimmer(canvas, Object.keys(titles).map((id) => objects[id]));
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let paused = reduced,
     mode = "wide",
@@ -323,6 +325,7 @@ export async function start() {
       await load();
       if (event.signal.aborted || event.defaultPrevented) return;
       hint.hidden = true;
+      shimmer(0, false);
       layer = lift(renderer, world, camera, objects[id]);
       leaving = true;
     };
@@ -487,6 +490,7 @@ export async function start() {
     camera.fov = fov;
     camera.updateProjectionMatrix();
     camera.fov = desired;
+    shimmer(dt, !paused && !down && !zoom && (mode === "wide" || mode === "desk"));
     if (!paused) room.cool(dt);
     room.spin(
       music.index,

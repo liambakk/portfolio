@@ -1,6 +1,17 @@
 ---
 import Layout from "../../Layout.astro";
 import { folders } from "../../projects";
+
+const papers = [
+  {
+    title: "GLP-1 receptor agonists and the risk of acute pancreatitis: a living systematic review and meta-analysis",
+    doi: "10.64898/2026.03.19.26348844",
+  },
+  {
+    title: "Systematic reviews in minutes to hours using artificial intelligence",
+    doi: "10.64898/2026.02.06.26345764",
+  },
+];
 ---
 
 <Layout title="Work" back="/">
@@ -40,11 +51,18 @@ import { folders } from "../../projects";
             id="papers-panel"
             role="tabpanel"
             aria-labelledby="papers-tab"
-            tabindex="0"
             hidden
           >
-            <span>0 items</span>
-            No papers yet
+            <span>{papers.length} items</span>
+            {papers.map(({ title, doi }) => (
+              <a href={`https://www.medrxiv.org/content/${doi}v1`} target="_blank" rel="noopener"
+                 aria-label={`${title} (medRxiv preprint, opens in a new tab)`}>
+                <svg viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  <path d="M2 1h10l6 6v16H2zM12 1v6h6M5 11h10M5 15h10M5 19h6" />
+                </svg>
+                {title}
+              </a>
+            ))}
           </div>
           <div
             class="folders"
@@ -190,11 +208,26 @@ import { folders } from "../../projects";
     position: absolute;
     inset: 36.35% 4.1% 5.5% 3.3%;
     display: grid;
-    place-items: center;
+    grid-template-rows: 1fr 1fr;
     background: #fafbf4;
-    font:
-      bold 3.7cqw Arial,
-      sans-serif;
+  }
+  #papers-panel a {
+    position: static;
+    display: grid;
+    grid-template-columns: 6cqw 1fr;
+    gap: 3cqw;
+    align-items: center;
+    padding: 0 3cqw;
+    font: bold 3.55cqw/1.12 Arial, sans-serif;
+    color: inherit;
+    text-decoration: none;
+  }
+  #papers-panel a + a {
+    border-top: 1px dotted currentColor;
+  }
+  #papers-panel a:is(:hover, :focus-visible, :active) {
+    background: #10110e;
+    color: #fafbf4;
   }
   #papers-panel span {
     position: absolute;
