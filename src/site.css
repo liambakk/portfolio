@@ -364,6 +364,7 @@ body[data-mode="music"] #player {
   font-weight: 500;
 }
 #track strong {
+  font-weight: 500;
   display: block;
   margin-top: 4px;
   letter-spacing: -0.4px;
