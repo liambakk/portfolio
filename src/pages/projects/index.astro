@@ -261,10 +261,10 @@ const papers = [
   .folder span {
     display: none;
   }
-  .screen :is(button:not([role="tab"]), a):hover {
+  .machine:not(.await-pointer) .screen :is(button:not([role="tab"]), a):hover {
     backdrop-filter: invert(1);
   }
-  .screen [role="tab"][aria-selected="false"]:hover {
+  .machine:not(.await-pointer) .screen [role="tab"][aria-selected="false"]:hover {
     background: #80808033;
   }
   .menubar button[aria-pressed="true"]:hover,

@@ -116,7 +116,6 @@ const { title, back, label = "Room", gallery = false } = Astro.props;
         active?.ready.catch(() => {});
         active?.skipTransition();
         active = undefined;
-        document.documentElement.classList.remove("opening");
       }
       document.addEventListener("astro:before-preparation", finishTransition);
       document.addEventListener("astro:before-swap", ({ viewTransition }) => {
@@ -124,7 +123,6 @@ const { title, back, label = "Room", gallery = false } = Astro.props;
         const done = () => {
           if (active !== viewTransition) return;
           active = undefined;
-          document.documentElement.classList.remove("opening");
         };
         viewTransition.finished.then(done, done);
       });

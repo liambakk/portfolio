@@ -60,10 +60,17 @@ const selected = places.find((p) => p.slug === Astro.params.place);
     width: min(90vw, 105svh, 1080px);
   }
   .frame {
-    background: #faf5eb;
-    border: clamp(4px, 0.6vw, 9px) solid #222;
-    padding: 1.8% 2%;
+    /* Match the proportions of the 1.25 × 0.744 frame in the room. */
+    position: relative;
+    background: #222;
+    padding: 3.28% 2.72%;
     box-shadow: 1px 7px 16px #31291b23;
+  }
+  .frame::before {
+    content: "";
+    position: absolute;
+    inset: 2.016% 1.2%;
+    background: #faf5eb;
   }
   .atlas {
     position: relative;

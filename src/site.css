@@ -221,12 +221,12 @@ nav {
   display: none;
 }
 /* Avoid painting an outgoing page or stale playback metadata over live UI. */
-:root:not(.opening)::view-transition-old(root),
+:root::view-transition-old(root),
 ::view-transition-old(playing-record) {
   display: none;
 }
-:root:not(.opening)::view-transition-new(root),
-:root:not(.opening)::view-transition-group(root),
+:root::view-transition-new(root),
+:root::view-transition-group(root),
 ::view-transition-new(playing-record),
 ::view-transition-group(playing-record) {
   animation: none;
@@ -239,34 +239,27 @@ nav {
   justify-content: flex-end;
 }
 
-.opening :is(.print, .frame, .machine, article figure:first-of-type img) {
-  view-transition-name: focus-item;
-}
-.opening::view-transition-group(focus-item) {
-  z-index: 1;
-  animation-duration: 460ms;
-  animation-timing-function: cubic-bezier(0.22, 0.27, 0.24, 1);
-}
-.opening::view-transition-old(focus-item),
-.opening::view-transition-new(focus-item) {
+/* The real detail stays in its normal layout throughout the camera move. */
+.zooming > canvas {
+  position: fixed;
+  inset: 0;
   width: 100%;
-  height: 100%;
-  object-fit: fill;
-  animation-duration: 240ms;
+  height: 100dvh;
+  pointer-events: none;
 }
-.opening::view-transition-old(root) {
-  animation: room-away 210ms ease-out both;
+.zooming .stage {
+  position: relative;
 }
-.opening::view-transition-new(root) {
-  animation: room-away 250ms 210ms ease-in-out reverse both;
+.zooming .stage :is(.machine, .print, .frame) {
+  transform-origin: center;
+  will-change: transform, opacity;
 }
-@keyframes room-away {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
+.zooming :is(header, .caption) {
+  animation: show-detail 200ms 620ms both;
+}
+@keyframes show-detail {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /* Fit the full 249 × 337 front panel in both camera and detail views. */

@@ -1,7 +1,7 @@
 import { mobileShimmer } from "./shimmer";
 import { email } from "./about";
 import { prints } from "./prints";
-import { navigate, supportsViewTransitions } from "astro:transitions/client";
+import { navigate } from "astro:transitions/client";
 import { player } from "./player";
 import { lift } from "./lift";
 import * as T from "three";
@@ -68,7 +68,10 @@ export async function start() {
     titles[slug] = title;
     paths[slug] = "/" + slug + "/";
   }
-  const shimmer = mobileShimmer(canvas, Object.keys(titles).map((id) => objects[id]));
+  const shimmer = mobileShimmer(
+    canvas,
+    Object.keys(titles).map((id) => objects[id]),
+  );
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let paused = reduced,
     mode = "wide",
@@ -206,7 +209,7 @@ export async function start() {
     for (const key of ["desk", "music", "rack", "notebook"])
       q("#" + key).setAttribute("aria-pressed", String(key === id));
   }
-  // Start decoding the destination image while the camera moves.
+  // Start decoding the destination image alongside its page request.
   const detailImages: Record<string, string> = {
     projects: "/images/macintosh.webp",
     jordan: "/images/print.webp",
@@ -216,80 +219,20 @@ export async function start() {
       prints.map(({ slug }) => [slug, "/images/" + slug + ".webp"]),
     ),
   };
-  function startZoom(id: string) {
-    if (detailImages[id]) {
-      const image = new Image();
-      image.src = detailImages[id];
-      void image.decode().catch(() => {});
-    }
-    const target = objects[id].position.clone();
-    const offset = new T.Vector3(0, 0, 1);
-    let width: number;
-    let pixels = Math.min(innerWidth * 0.72, innerHeight * 0.82, 650);
-    const print = prints.find((p) => p.slug === id);
-    if (print) {
-      width = print.height * print.aspect;
-      pixels = Math.min(
-        innerWidth * 0.88,
-        innerHeight * 0.7 * print.aspect,
-        860,
-      );
-    } else if (id === "projects") {
-      // Face the display squarely so its projected width matches the CSS panel.
-      target.copy(objects[id].localToWorld(new T.Vector3(0, 0.18, 0.1405)));
-      objects[id].getWorldDirection(offset);
-      width = 0.249;
-      const measure = document.createElement("div");
-      measure.style.cssText =
-        "position:fixed;visibility:hidden;width:var(--mac-width)";
-      document.body.append(measure);
-      pixels = measure.getBoundingClientRect().width;
-      measure.remove();
-    } else if (id === "jobs") {
-      width = 0.3;
-      pixels = Math.min(innerWidth * 0.88, innerHeight * 0.44, 600);
-    } else {
-      width = id === "travel" ? 1.25 : 1.055;
-    }
-    const position = camera.position.clone();
-    const direction = camera.getWorldDirection(new T.Vector3());
-    const depth = target.clone().sub(position).dot(direction);
-    const origin = position.clone().addScaledVector(direction, depth);
-    const startFov = fov;
-    const span = 2 * Math.tan(T.MathUtils.degToRad(startFov / 2));
-    const distance = Math.max(
-      id === "projects" ? 0 : 0.62,
-      (width * innerHeight) / (span * pixels),
-    );
-    const end = target.clone().addScaledVector(offset, distance);
-    const start = performance.now();
-    return (now: number) => {
-      const t = T.MathUtils.clamp((now - start) / 720, 0, 1);
-      // Interpolate inverse depth so the object grows steadily in screen space.
-      const progress =
-        id === "projects" ? t * t * (3 - 2 * t) : t * t * (2.65 - 1.65 * t);
-      const dolly =
-        (progress * depth) / (distance + progress * (depth - distance));
-      camera.position.lerpVectors(position, end, dolly);
-      focus.lerpVectors(origin, target, dolly);
-      fov = startFov;
-      if (t === 1) {
-        leaving = true;
-        void navigate(paths[id], { info: { zoom: id } });
-      }
-    };
-  }
-  let zoom: ReturnType<typeof startZoom> | undefined;
   function action(id: string) {
-    if (leaving || zoom) return;
+    if (leaving) return;
     dirty = true;
     if (id === "rack" || id === "notebook") change(mode === id ? "wide" : id);
     else if (id === "deck" || id === "records") {
       if (mode !== "music") change("music");
       else if (id === "deck") music.toggle();
     } else if (paths[id]) {
-      if (reduced) void navigate(paths[id]);
-      else zoom = startZoom(id);
+      if (detailImages[id]) {
+        const image = new Image();
+        image.src = detailImages[id];
+        void image.decode().catch(() => {});
+      }
+      void navigate(paths[id], { info: { zoom: id } });
     } else change(id);
   }
   for (const key of buttons)
@@ -314,7 +257,6 @@ export async function start() {
       void navigate("/", { info: { openPlayer: true } });
       return;
     }
-    zoom = undefined;
     hint.hidden = true;
     change("music");
     dirty = true;
@@ -326,58 +268,51 @@ export async function start() {
   resize();
   camera.position.copy(aim);
   focus.copy(goal);
-  // Only a completed camera move owns a snapshot. Back/forward and shortcuts
-  // may start from an entirely different camera position.
   const loading = q("#loading");
   let contextLost = false;
-  let pending: { signal: AbortSignal; layer: HTMLCanvasElement } | undefined;
-  function clearLayer() {
-    pending?.layer.remove();
-    pending = undefined;
-  }
+  let opening: string | undefined;
   document.addEventListener("navigation-failed", () => {
     if (!home.isConnected) return;
     leaving = false;
-    clearLayer();
     dirty = true;
   });
   document.addEventListener("astro:before-preparation", (event) => {
-    clearLayer();
     if (!home.isConnected) return;
     hint.hidden = true;
-    const id = event.info?.zoom;
-    zoom = undefined;
     leaving = true;
-    event.signal.addEventListener("abort", () => {
-      if (pending?.signal === event.signal) clearLayer();
-      if (home.isConnected) {
-        leaving = false;
-        dirty = true;
-      }
-    }, { once: true });
-    if (contextLost || reduced || !supportsViewTransitions || !id || paths[id] !== event.to.pathname) return;
-    const load = event.loader;
-    event.loader = async () => {
-      await load();
-      if (event.signal.aborted || event.defaultPrevented || contextLost || !home.isConnected) return;
-      shimmer(0, false);
-      const layer = lift(renderer, world, camera, objects[id]);
-      if (layer) pending = { signal: event.signal, layer };
-    };
+    event.signal.addEventListener(
+      "abort",
+      () => {
+        if (home.isConnected) {
+          leaving = false;
+          dirty = true;
+        }
+      },
+      { once: true },
+    );
   });
   document.addEventListener("astro:before-swap", (event) => {
     if (event.info?.openPlayer) event.newDocument.body.dataset.mode = "music";
-    if (pending?.signal === event.signal && !event.signal.aborted) {
-      event.newDocument.documentElement.classList.add("opening");
-    }
+    const id = event.info?.zoom;
+    opening =
+      home.isConnected &&
+      !reduced &&
+      !contextLost &&
+      id &&
+      paths[id] === event.to.pathname
+        ? id
+        : undefined;
   });
   document.addEventListener("astro:after-swap", () => {
-    clearLayer();
+    if (opening) {
+      shimmer(0, false);
+      lift(renderer, world, camera, objects[opening], home);
+      opening = undefined;
+    }
     if (!document.body.classList.contains("home")) return;
     q(".room").replaceWith(home);
     q("header").replaceWith(header);
     leaving = false;
-    zoom = undefined;
     down = drag = false;
     hint.hidden = true;
     const initialMode = location.search === "?view=about" ? "notebook" : "wide";
@@ -392,7 +327,6 @@ export async function start() {
   });
   window.addEventListener("keydown", (e) => {
     if (home.isConnected && e.key === "Escape" && !leaving) {
-      zoom = undefined;
       change("wide");
     }
   });
@@ -419,7 +353,7 @@ export async function start() {
     ax = 0,
     ay = 0;
   canvas.onpointerdown = (e) => {
-    if (zoom || leaving) return;
+    if (leaving) return;
     down = true;
     drag = false;
     x = e.clientX;
@@ -429,7 +363,7 @@ export async function start() {
     canvas.setPointerCapture(e.pointerId);
   };
   canvas.onpointermove = (e) => {
-    if (zoom || leaving) return;
+    if (leaving) return;
     if (down) {
       if (Math.hypot(e.clientX - x, e.clientY - y) > 4) drag = true;
       if (drag && mode !== "music") {
@@ -514,32 +448,23 @@ export async function start() {
       aim.distanceTo(camera.position) > 0.001 ||
       focus.distanceTo(goal) > 0.001 ||
       Math.abs(camera.fov - fov) > 0.01;
-    if (!zoom && !moving && !dirty && (paused || now - last < 32)) return;
+    if (!moving && !dirty && (paused || now - last < 32)) return;
     dirty = false;
     last = now;
     clock.update(now);
     const dt = Math.min(0.2, clock.getDelta()),
       a = reduced ? 1 : 1 - Math.exp(-dt * (drag ? 18 : 6));
-    zoom?.(now);
-    if (!zoom) {
-      camera.position.lerp(aim, a);
-      focus.lerp(goal, a);
-      fov += (camera.fov - fov) * a;
-    }
+    camera.position.lerp(aim, a);
+    focus.lerp(goal, a);
+    fov += (camera.fov - fov) * a;
     camera.lookAt(focus);
     const desired = camera.fov;
     camera.fov = fov;
     camera.updateProjectionMatrix();
     camera.fov = desired;
-    shimmer(dt, !paused && !down && !zoom && (mode === "wide" || mode === "desk"));
+    shimmer(dt, !paused && !down && (mode === "wide" || mode === "desk"));
     if (!paused) room.cool(dt);
-    room.spin(
-      music.index,
-      music.audio.currentTime,
-      music.playing,
-      dt,
-      paused,
-    );
+    room.spin(music.index, music.audio.currentTime, music.playing, dt, paused);
     renderer.render(world, camera);
     if (mode === "notebook") alignNotebookLinks();
     if (!loading.hidden) loading.hidden = true;
