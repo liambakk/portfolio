@@ -16,7 +16,8 @@ const { title, back, label = "Room", gallery = false } = Astro.props;
       name="description"
       content="Step inside Liam Bakker’s workspace. Open the Macintosh to explore his projects, or take a closer look at the wall."
     />
-    <link rel="icon" href="/mac.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 64x64" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
     <ClientRouter fallback="swap" />
   </head>
   <body class:list={[back ? "inside" : "home", { gallery }]}>
