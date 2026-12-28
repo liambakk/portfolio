@@ -68,6 +68,17 @@ const { title, back, label = "Room", gallery = false } = Astro.props;
       </nav>
     </header>
     <slot />
+    <div id="route-error" role="alert" class="recovery pill" hidden>
+      Couldn’t load that page.
+      <button type="button">Retry</button>
+    </div>
+    {gallery && (
+      <div id="art-error" role="alert" class="recovery pill" hidden>
+        Image unavailable.
+        <button type="button">Retry</button>
+        <a href="/">Room</a>
+      </div>
+    )}
     <section
       id="listen"
       hidden
@@ -96,6 +107,7 @@ const { title, back, label = "Room", gallery = false } = Astro.props;
       </button>
     </section>
     <script>
+      import "./recovery";
       // Keep one transition at a time, even when a second navigation begins
       // before the first destination finishes loading.
       let active: ViewTransition | undefined;

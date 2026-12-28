@@ -14,7 +14,7 @@ export const albums = [
   },
   {
     src: "/audio/shine-on-you-crazy-diamond.mp3",
-    label: "Wish You Were Here · Radio version",
+    label: "Wish You Were Here",
     duration: 209,
     cover: "/textures/wish-you-were-here.webp",
     title: "Shine On You Crazy Diamond",

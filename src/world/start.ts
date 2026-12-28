@@ -328,11 +328,19 @@ export async function start() {
   focus.copy(goal);
   // Only a completed camera move owns a snapshot. Back/forward and shortcuts
   // may start from an entirely different camera position.
+  const loading = q("#loading");
+  let contextLost = false;
   let pending: { signal: AbortSignal; layer: HTMLCanvasElement } | undefined;
   function clearLayer() {
     pending?.layer.remove();
     pending = undefined;
   }
+  document.addEventListener("navigation-failed", () => {
+    if (!home.isConnected) return;
+    leaving = false;
+    clearLayer();
+    dirty = true;
+  });
   document.addEventListener("astro:before-preparation", (event) => {
     clearLayer();
     if (!home.isConnected) return;
@@ -347,11 +355,11 @@ export async function start() {
         dirty = true;
       }
     }, { once: true });
-    if (reduced || !supportsViewTransitions || !id || paths[id] !== event.to.pathname) return;
+    if (contextLost || reduced || !supportsViewTransitions || !id || paths[id] !== event.to.pathname) return;
     const load = event.loader;
     event.loader = async () => {
       await load();
-      if (event.signal.aborted || event.defaultPrevented || !home.isConnected) return;
+      if (event.signal.aborted || event.defaultPrevented || contextLost || !home.isConnected) return;
       shimmer(0, false);
       const layer = lift(renderer, world, camera, objects[id]);
       if (layer) pending = { signal: event.signal, layer };
@@ -379,8 +387,8 @@ export async function start() {
     focus.copy(goal);
     camera.lookAt(focus);
     camera.updateProjectionMatrix();
-    room.spin(music.index, music.audio.currentTime, !music.audio.paused, 0, true);
-    renderer.render(world, camera);
+    room.spin(music.index, music.audio.currentTime, music.playing, 0, true);
+    if (!contextLost) renderer.render(world, camera);
   });
   window.addEventListener("keydown", (e) => {
     if (home.isConnected && e.key === "Escape" && !leaving) {
@@ -449,7 +457,7 @@ export async function start() {
           mode === id && (id === "rack" || id === "notebook")
             ? "Back to room"
             : mode === "music" && id === "deck"
-              ? music.audio.paused
+              ? !music.playing
                 ? "Play record"
                 : "Pause record"
               : titles[id];
@@ -487,14 +495,21 @@ export async function start() {
     });
   canvas.addEventListener("webglcontextlost", (e) => {
     e.preventDefault();
-    q("#loading").hidden = false;
-    q("#loading").innerHTML = '<a href="/">Reload room ↗</a>';
+    contextLost = true;
+    loading.querySelector("span")!.textContent = "Restoring the room…";
+    loading.hidden = false;
   });
-  canvas.addEventListener("webglcontextrestored", () => location.reload());
+  canvas.addEventListener("webglcontextrestored", () => {
+    // Three restores its GPU resources first. Keep the scene and audio alive.
+    contextLost = false;
+    renderer.shadowMap.needsUpdate = true;
+    if (home.isConnected) resize();
+    dirty = true;
+  });
   let last = 0;
   function frame(now: number) {
     requestAnimationFrame(frame);
-    if (!home.isConnected || document.hidden || leaving) return;
+    if (contextLost || !home.isConnected || document.hidden || leaving) return;
     const moving =
       aim.distanceTo(camera.position) > 0.001 ||
       focus.distanceTo(goal) > 0.001 ||
@@ -521,13 +536,13 @@ export async function start() {
     room.spin(
       music.index,
       music.audio.currentTime,
-      !music.audio.paused,
+      music.playing,
       dt,
       paused,
     );
     renderer.render(world, camera);
     if (mode === "notebook") alignNotebookLinks();
-    if (!q("#loading").hidden) q("#loading").hidden = true;
+    if (!loading.hidden) loading.hidden = true;
   }
   requestAnimationFrame(frame);
 }

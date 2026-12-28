@@ -149,7 +149,17 @@ nav span {
   top: 50%;
   font-size: 15px;
 }
+#loading:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+}
 #loading a {
+  text-underline-offset: 3px;
   text-decoration: underline;
 }
 button {
@@ -594,4 +604,34 @@ body[data-mode="notebook"] :is(.company-link, .copy-email) {
 }
 .copy-email:is(:hover, :focus-visible, .show-result) .pill {
   opacity: 1;
+}
+
+.recovery[hidden] {
+  display: none;
+}
+.recovery {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  z-index: 15;
+}
+.recovery :is(button, a) {
+  display: grid;
+  place-items: center;
+  padding: 0 6px;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#route-error {
+  top: max(18px, env(safe-area-inset-top));
+}
+#art-error {
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.missing-art > * {
+  visibility: hidden;
 }
