@@ -10,7 +10,7 @@ export const story = [
   "that change how people work in some",
   "of the world’s most critical industries.",
   "",
-  "I’m the founder and CEO of Metis,",
+  "Currently I’m the founder and CEO of Metis,",
   "where we’re building the intelligence",
   "layer for enterprise AI.",
 ];
