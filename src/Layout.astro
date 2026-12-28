@@ -1,5 +1,6 @@
 ---
 import "./site.css";
+import PlaybackIcon from "./PlaybackIcon.astro";
 import { prints } from "./world/prints";
 import { ClientRouter } from "astro:transitions";
 const { title, back, label = "Room", gallery = false } = Astro.props;
@@ -84,10 +85,7 @@ const { title, back, label = "Room", gallery = false } = Astro.props;
         </svg>
       </button>
       <button id="mini-play" aria-label="Pause">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path class="pause-icon" d="M6 4h4v16H6zm8 0h4v16h-4z" />
-          <path class="play-icon" d="M7 4v16l13-8z" />
-        </svg>
+        <PlaybackIcon />
       </button>
       <button id="mini-next" aria-label="Next track">
         <svg viewBox="0 0 24 24" aria-hidden="true">

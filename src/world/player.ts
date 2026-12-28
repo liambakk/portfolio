@@ -33,7 +33,7 @@ export function player(redraw: () => void, exit: () => void) {
   }
   function buttons() {
     const playing = !audio.paused;
-    play.textContent = playing ? "Ⅱ" : "▶";
+    play.classList.toggle("playing", playing);
     play.setAttribute("aria-label", playing ? "Pause" : "Play");
     if (playing) started = true;
     listen.hidden = !started;

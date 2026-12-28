@@ -325,8 +325,13 @@ body[data-mode="music"] #listen {
   padding: 9px;
   border-radius: 50%;
 }
-#mini-play.playing .play-icon,
-#mini-play:not(.playing) .pause-icon {
+#play svg {
+  display: block;
+  width: 20px;
+  margin: auto;
+}
+:is(#play, #mini-play).playing .play-icon,
+:is(#play, #mini-play):not(.playing) .pause-icon {
   display: none;
 }
 .inside:has(#listen:not([hidden])) .stage {
