@@ -3,7 +3,7 @@ import { box, group, rod, mat, canvas, surface, batch, mesh } from "./forms";
 
 export const albums = [
   {
-    src: "/audio/dark-fantasy-clean.mp3",
+    src: "/audio/dark-fantasy-clean-v2.mp3",
     label: "My Beautiful Dark Twisted Fantasy",
     duration: 281,
     cover: "/textures/dark-fantasy.webp",
