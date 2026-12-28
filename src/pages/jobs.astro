@@ -1,0 +1,45 @@
+---
+import Layout from "../Layout.astro";
+---
+
+<Layout gallery title="Steve Jobs" back="/">
+  <main class="stage">
+    <figure>
+      <figcaption class="caption">Steve</figcaption>
+      <div class="print">
+        <img
+          crossorigin="anonymous"
+          src="/textures/jobs.webp"
+          alt="Black and white portrait of Steve Jobs resting his chin on his hand."
+        />
+        <img
+          class="ink"
+          crossorigin="anonymous"
+          src="/jobs-ink.svg"
+          alt="stay hungry stay foolish"
+        />
+      </div>
+    </figure>
+  </main>
+</Layout>
+<style>
+  figure {
+    width: min(88vw, 44svh, 600px);
+  }
+  .print {
+    position: relative;
+    aspect-ratio: 600 / 888;
+    background: white;
+  }
+  img:not(.ink) {
+    inset: calc(30 / 888 * 100%) 5% auto;
+    width: 90%;
+    height: calc(828 / 888 * 100%);
+  }
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+</style>

@@ -1,0 +1,34 @@
+---
+import Layout from "../Layout.astro";
+import { prints } from "../world/prints";
+export function getStaticPaths() {
+  return prints.map((print) => ({
+    params: { print: print.slug },
+    props: print,
+  }));
+}
+const { slug, title, alt, aspect } = Astro.props;
+---
+
+<Layout gallery title={title} back="/">
+  <main class="stage">
+    <figure style={`width:min(88vw,${aspect * 70}svh,860px)`}>
+      <figcaption class="caption">{title}</figcaption>
+      <img
+        class="print"
+        src={`/images/${slug}.webp`}
+        alt={alt}
+        width="860"
+        height={Math.round(860 / aspect)}
+        fetchpriority="high"
+      />
+    </figure>
+  </main>
+</Layout>
+<style>
+  .print {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

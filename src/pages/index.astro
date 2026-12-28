@@ -1,0 +1,75 @@
+---
+import { email, story, companyUrl, company } from "../world/about";
+import Layout from "../Layout.astro";
+---
+
+<Layout title="The room">
+  <main class="room" aria-label="Liam’s 3D workspace">
+    <canvas aria-label="Drag to look around the room. Press Tab for keyboard navigation."></canvas>
+    <div id="loading" role="status">
+      Opening the room…
+    </div>
+    <div class="hint" hidden></div>
+    <p class="notebook-story" aria-live="polite">
+      {story.join(" ")} {email}
+    </p>
+    <a
+      class="company-link"
+      href={companyUrl}
+      target="_blank"
+      rel="noopener"
+      aria-label={company + " website"}
+    ></a>
+    <button class="copy-email" aria-label={"Copy " + email} type="button">
+      <span class="pill" role="status">Click to copy</span>
+    </button>
+    <section id="player" aria-label="Record collection">
+      <div id="track" aria-live="polite">
+        <small>
+          <span id="number"></span> <span id="artist"></span>
+        </small>
+        <strong id="title"></strong>
+      </div>
+      <div class="controls">
+        <button id="prev" aria-label="Previous record">
+          ‹
+        </button>
+        <button id="play" aria-label="Play">
+          ▶
+        </button>
+        <button id="next" aria-label="Next record">
+          ›
+        </button>
+      </div>
+      <input
+        id="seek"
+        type="range"
+        aria-label="Playback position"
+        min="0"
+        max="1000"
+        value="0"
+      />
+      <div class="source">
+        <span id="audio-status" role="status"></span>
+        <span id="clock"></span>
+      </div>
+      <button id="leave" class="pill">
+        ← Room
+      </button>
+    </section>
+    <noscript>
+      <a class="pill" href="/projects/">
+        Open work
+      </a>
+    </noscript>
+  </main>
+  <script>
+    import { start } from "../world/start";
+    start().catch((error) => {
+      console.error(error);
+      document.body.classList.add("no-gl");
+      document.querySelector("#loading")!.innerHTML =
+        '3D is unavailable here. <a href="/projects/">Open work ↗</a>';
+    });
+  </script>
+</Layout>

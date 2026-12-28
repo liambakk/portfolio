@@ -1,0 +1,606 @@
+[
+  {
+    "name": "Scholara",
+    "slug": "scholara",
+    "external": "https://scholara.ai",
+    "cover": {
+      "src": "/work/scholara_cover.webp",
+      "width": 2000,
+      "height": 764
+    },
+    "sections": [
+      {
+        "title": "Overview",
+        "paragraphs": [
+          "AI-powered systematic review automation, built to compress a process that takes research teams months into one that takes hours, without giving up the methodological rigor the field is built on. Role: Founder and CEO. Live and in active development."
+        ],
+        "items": [],
+        "media": []
+      },
+      {
+        "title": "Problem",
+        "paragraphs": [
+          "A systematic review is the highest tier of evidence in medicine. It's how the field decides what's actually true: gather every relevant study on a question, screen them against strict criteria, extract and synthesise the data, and assess the quality of what you've found. Regulators, clinical guideline committees, and journals like Cochrane treat it as the gold standard. It's also brutally slow. A single review routinely takes a research team 6 to 18 months. Two reviewers independently screen thousands of abstracts to remove bias. Data is extracted by hand. The whole thing has to comply with established protocols (PRISMA, Cochrane, GRADE) that exist precisely because the stakes are too high for shortcuts. The result is a bottleneck that sits at the centre of pharma, biotech, and academic research. Evidence that already exists takes a year to assemble into something usable. We started Scholara because that year is the gap between a question and a decision, and most of it is mechanical work that doesn't need a PhD to perform, only to verify."
+        ],
+        "items": [],
+        "media": []
+      },
+      {
+        "title": "Goals",
+        "paragraphs": [],
+        "items": [
+          "Search & retrieval across the literature, structured to the review's inclusion criteria.",
+          "Dual-screening of titles and abstracts, preserving the independent-reviewer logic that controls for bias.",
+          "Data extraction from full texts into structured, checkable form.",
+          "Meta-analysis: forest plots and heterogeneity statistics, generated from the extracted data.",
+          "GRADE assessment of evidence quality, formatted to standard.",
+          "PRISMA flow diagrams and the reporting artefacts a review needs to be publishable."
+        ],
+        "media": []
+      },
+      {
+        "title": "Our Approach",
+        "paragraphs": [
+          "The obvious move in 2024 was to point a large language model at the literature. We were sure that would fail, and it does. The reason a systematic review is trusted isn't that it's thorough, it's that it's auditable. Every inclusion decision, every extracted data point, every quality judgement has to be defensible. A model that produces a confident answer with no traceable reasoning is worse than useless here; it's a liability. So the design problem wasn't whether AI can read papers. It was how you automate the mechanical 90% while keeping the process rigorous enough that a methodologist would sign their name to the output. Scholara's answer is a multi-agent system running across a 9-phase pipeline that mirrors the actual Cochrane workflow rather than replacing it. Each phase (search, screening, extraction, synthesis, quality assessment) is handled by purpose-built agents, with human review deliberately retained at the points where methodology demands a person, not removed for the sake of a faster demo. The goal was never for AI to do the review. It was for AI to do the labour while the researcher keeps the judgement."
+        ],
+        "items": [],
+        "media": [
+          {
+            "src": "/work/screening.mp4",
+            "width": 900,
+            "height": 554,
+            "poster": "/work/screening-still.jpg"
+          },
+          {
+            "src": "/work/table.mp4",
+            "width": 900,
+            "height": 549,
+            "poster": "/work/table-still.jpg"
+          }
+        ]
+      },
+      {
+        "title": "My Role",
+        "paragraphs": [
+          "My work sits on the product, strategy, and commercial side rather than the engineering. I had to get deep enough into systematic review methodology to make product decisions credibly, despite not having come from a clinical research background, which was most of the first stretch of this build. Concretely, that has meant:"
+        ],
+        "items": [
+          "Product direction: defining the 9-phase pipeline against real Cochrane methodology, and making the repeated call to keep humans in the loop where rigor demanded it rather than chase a more impressive autonomous demo.",
+          "Domain grounding: building the internal knowledge base that the whole team and our own AI systems work from, covering the product architecture, the competitor landscape, and our methodology.",
+          "Go-to-market: figuring out how a tool this technical reaches pharma, biotech, and academic buyers, and building the early commercial motion.",
+          "Fundraising: running the raise, including the investor narrative and outreach."
+        ],
+        "media": []
+      },
+      {
+        "title": "Design & UX Decisions",
+        "paragraphs": [
+          "The hardest design question in Scholara isn't visual, it's trust. A researcher is being asked to put their name on a review and defend it. If the interface lets them coast on the AI's confidence, we've built a malpractice machine. A few decisions followed from that:"
+        ],
+        "items": [
+          "Surfacing uncertainty, not hiding it. Where the system is unsure, the interface flags it for human review rather than smoothing it into a clean answer. The friction is the point.",
+          "Auditability over speed. We could have made the product feel faster by collapsing steps. We didn't, because a review you can't trace is a review you can't publish.",
+          "Human-in-the-loop as a feature, not a fallback. The review checkpoints are designed as deliberate stops where the researcher's judgement is required, framed as control rather than as the AI asking for help."
+        ],
+        "media": [
+          {
+            "src": "/work/reasons.mp4",
+            "width": 900,
+            "height": 698,
+            "poster": "/work/reasons-still.jpg"
+          }
+        ]
+      },
+      {
+        "title": "Traction & Outcomes",
+        "paragraphs": [],
+        "items": [
+          "1,200 institutional users across research teams.",
+          "Pilots run with research and industry partners.",
+          "SOC 2 Type II compliance and a completed black-box penetration test, credibility signals that matter to regulated buyers."
+        ],
+        "media": []
+      },
+      {
+        "title": "How It's Built",
+        "paragraphs": [
+          "A multi-agent architecture, with each pipeline phase handled by specialised agents. The compliance and security layer, SOC 2 Type II and independent penetration testing, was treated as core product, not paperwork, because the buyers we care about can't adopt a tool that fails their security review."
+        ],
+        "items": [],
+        "media": [
+          {
+            "src": "/work/plot.mp4",
+            "width": 900,
+            "height": 554,
+            "poster": "/work/plot-still.jpg"
+          },
+          {
+            "src": "/work/prisma.mp4",
+            "width": 900,
+            "height": 698,
+            "poster": "/work/prisma-still.jpg"
+          }
+        ]
+      },
+      {
+        "title": "What's Next",
+        "paragraphs": [
+          "The thing I underestimated was how much the product's credibility lives outside the model. The hard problems have been methodological fidelity, security posture, and earning the trust of researchers who are right to be sceptical of AI in their workflow, not raw capability. Open questions we're still working through: reliable full-text access at scale (a browser-extension approach near-term, publisher licensing longer-term), and how far automation can responsibly extend into the synthesis itself. Where it's going: from compressing single reviews to becoming the default infrastructure for assembling evidence, the layer between a research question and a defensible answer."
+        ],
+        "items": [],
+        "media": []
+      }
+    ]
+  },
+  {
+    "name": "Relay",
+    "slug": "relay",
+    "cover": {
+      "src": "/work/relay1.webp",
+      "width": 2000,
+      "height": 763
+    },
+    "sections": [
+      {
+        "title": "Overview",
+        "paragraphs": [
+          "Relay is a mobile app that helps you find compatible workout partners nearby when you want to exercise. Think of it as a social network specifically designed for fitness enthusiasts who want to connect with others for workouts."
+        ],
+        "items": [],
+        "media": []
+      },
+      {
+        "title": "Problem",
+        "paragraphs": [
+          "Ever wanted to go for a run, hit the gym, or play a sport but didn't have anyone to join you? Or maybe your usual workout partner cancelled last minute? Relay instantly connects you with people nearby who share your fitness interests, so that you can connect through the shared medium of exercise. Over the past 3 years we have seen the proliferation of exercise clubs of all types- predeminantly running clubs. While these have been great, and responsible for the forming of numerous new relationships, they still lack the intamicy that working out provides- the ability to push each other, and grow together. Relay was created as the platform to enable this, by simplifying the process of finding those who have similar interests, and share the same goals as you do- allowing you to find people to train with, regardless of where you are."
+        ],
+        "items": [],
+        "media": []
+      },
+      {
+        "title": "Goals",
+        "paragraphs": [],
+        "items": [
+          "Broadcast Your Workout - When you're ready to exercise, simply open the app and share what activity you want to do (running, cycling, gym, yoga, etc.).",
+          "Find Compatible Partners - The app shows you nearby users who match your fitness level, schedule, and activity preferences.",
+          "Connect Safely - Message potential workout partners, check out verified safe meeting spots, and coordinate your meetup—all within the app.",
+          "Build Your Fitness Community - Over time, you'll discover regular workout partners, join fitness clubs, and build a network of like-minded friends."
+        ],
+        "media": [
+          {
+            "src": "/work/record.webp",
+            "width": 2000,
+            "height": 1534
+          },
+          {
+            "src": "/work/post.webp",
+            "width": 957,
+            "height": 2300
+          },
+          {
+            "src": "/work/post1.webp",
+            "width": 957,
+            "height": 2300
+          },
+          {
+            "src": "/work/takeimage.webp",
+            "width": 1061,
+            "height": 2300
+          }
+        ]
+      },
+      {
+        "title": "Design Principles",
+        "paragraphs": [],
+        "items": [
+          "Energetic Color Palette - Vibrant gradients and bold accents that inspire movement and activity",
+          "Dynamic Typography - Athletic, modern typefaces that convey strength and approachability",
+          "Motion-First Interface - Smooth animations and transitions that mirror physical movement",
+          "Community Focus - Visual elements that emphasize connection and shared experiences"
+        ],
+        "media": [
+          {
+            "src": "/work/relaycolors.webp",
+            "width": 2000,
+            "height": 726
+          },
+          {
+            "src": "/work/relaylogo.webp",
+            "width": 2000,
+            "height": 1125
+          },
+          {
+            "src": "/work/relayfull.webp",
+            "width": 2000,
+            "height": 556
+          },
+          {
+            "src": "/work/relayofull.webp",
+            "width": 2000,
+            "height": 556
+          }
+        ]
+      },
+      {
+        "title": "Design System",
+        "paragraphs": [
+          "A comprehensive design system built from the ground up to ensure consistency across all touchpoints. The system includes modular components, responsive layouts, and accessibility-first patterns that scale seamlessly from mobile to tablet interfaces. Every element was crafted to balance aesthetic appeal with functional clarity, creating an intuitive experience for users of all fitness levels."
+        ],
+        "items": [],
+        "media": [
+          {
+            "src": "/work/relaydesign.webp",
+            "width": 2000,
+            "height": 1222
+          }
+        ]
+      },
+      {
+        "title": "Contributions",
+        "paragraphs": [],
+        "items": [
+          "Developed robust matching algorithm for workout partners",
+          "Integrated location-based services for real-time proximity",
+          "Built messaging system with safety features",
+          "Created user verification and trust systems",
+          "Implemented workout tracking and progress sharing",
+          "Designed and developed the entire frontend and backend of the application",
+          "Integrated backned and frontend to create a production-ready build"
+        ],
+        "media": []
+      }
+    ]
+  },
+  {
+    "name": "Neura",
+    "slug": "neura",
+    "external": "https://www.neura.fyi",
+    "cover": {
+      "src": "/work/neura1.webp",
+      "width": 2000,
+      "height": 763
+    },
+    "sections": [
+      {
+        "title": "Overview",
+        "paragraphs": [
+          "An intelligent browser extension that enhances web browsing with AI-powered features. Neura provides smart summarization, content extraction, and automated workflows to improve productivity."
+        ],
+        "items": [],
+        "media": []
+      },
+      {
+        "title": "Team",
+        "paragraphs": [
+          "Extension Developer, ML Engineer, UX Designer"
+        ],
+        "items": [],
+        "media": []
+      },
+      {
+        "title": "Goals",
+        "paragraphs": [],
+        "items": [
+          "Integrate AI capabilities seamlessly into browsing",
+          "Minimize performance impact on browser",
+          "Ensure user privacy and data protection",
+          "Provide customizable automation workflows",
+          "Support cross-browser compatibility"
+        ],
+        "media": []
+      },
+      {
+        "title": "Key Features",
+        "paragraphs": [
+          "The extension leverages advanced natural language processing to provide intelligent assistance across various web activities."
+        ],
+        "items": [
+          "One-click page summarization with key point extraction",
+          "Automated form filling using intelligent data recognition",
+          "Real-time language translation with context awareness",
+          "Custom workflow automation with visual scripting",
+          "Privacy-focused local processing for sensitive data"
+        ],
+        "media": [
+          {
+            "src": "/work/neuraext-md.webp",
+            "width": 1280,
+            "height": 747
+          },
+          {
+            "src": "/work/box-md.webp",
+            "width": 1280,
+            "height": 1388
+          }
+        ]
+      },
+      {
+        "title": "Role & Process: Extension Developer",
+        "paragraphs": [
+          "Built the browser extension architecture focusing on performance, security, and cross-browser compatibility."
+        ],
+        "items": [
+          "Developed manifest V3 compliant extension structure",
+          "Implemented background service workers for processing",
+          "Created content scripts for page interaction",
+          "Built popup interface and options page",
+          "Integrated ML models using WebAssembly",
+          "Established secure communication protocols"
+        ],
+        "media": [
+          {
+            "src": "/work/neurabox-md.webp",
+            "width": 1280,
+            "height": 1388
+          },
+          {
+            "src": "/work/neurabox.mp4",
+            "width": 900,
+            "height": 519,
+            "poster": "/work/neurabox-still.jpg"
+          }
+        ]
+      },
+      {
+        "title": "Live Demo",
+        "paragraphs": [
+          "Experience Neura in action as it extracts and processes information from web pages, providing instant insights and summaries."
+        ],
+        "items": [],
+        "media": [
+          {
+            "src": "/work/neura.mp4",
+            "width": 900,
+            "height": 675,
+            "poster": "/work/neura-still.jpg"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "POAP Global",
+    "slug": "poap-global",
+    "cover": {
+      "src": "/work/poap1.webp",
+      "width": 2000,
+      "height": 763
+    },
+    "sections": [
+      {
+        "title": "Overview",
+        "paragraphs": [
+          "POAP Global is a mobile application that transforms travel into a digital collecting experience. The app allows travelers to collect digital stamps by visiting real-world locations, similar to collecting passport stamps but in a digital format."
+        ],
+        "items": [],
+        "media": []
+      },
+      {
+        "title": "Team",
+        "paragraphs": [
+          "A multidisciplinary team combining blockchain expertise, design innovation, and community engagement to create an engaging travel experience that leverages location-based technology and digital collectibles."
+        ],
+        "items": [],
+        "media": []
+      },
+      {
+        "title": "Goals",
+        "paragraphs": [],
+        "items": [
+          "Digital Passport - A personal collection showcasing all the places visited, complete with statistics like number of countries explored and total collectibles earned.",
+          "Location Discovery - An interactive map helps users find nearby attractions and landmarks. Users can search for specific places or browse what's trending.",
+          "Social Elements - A leaderboard displays top travelers, and users can see trending destinations and popular collectibles. Privacy settings allow control over who sees check-in information.",
+          "Collectible System - Each verified location offers a unique digital stamp with custom artwork. Users can be \"pioneers\" by being among the first to check in at new locations."
+        ],
+        "media": []
+      },
+      {
+        "title": "How It Works",
+        "paragraphs": [
+          "Users create an account and grant location permissions. When near an interesting location, they open the app to see available check-in spots on the map. After physically arriving at a location, they can check in to receive the digital collectible. All collected stamps appear in their passport, creating a visual record of their travels.\n\nThe app encourages exploration by gamifying travel - users can compete on leaderboards, discover new places, and build a unique collection that represents their personal journey around the world."
+        ],
+        "items": [
+          "Create an account and enable location services",
+          "Open the app to discover nearby check-in locations on the interactive map",
+          "Physically visit the location and verify your presence",
+          "Check in to receive your unique digital collectible",
+          "View all collected stamps in your digital passport",
+          "Compete on leaderboards and discover trending destinations"
+        ],
+        "media": [
+          {
+            "src": "/work/poapflow.webp",
+            "width": 2000,
+            "height": 1353
+          }
+        ]
+      },
+      {
+        "title": "Design Principles",
+        "paragraphs": [],
+        "items": [
+          "Location-First Experience - Every interaction centers around real-world places and the memories they create",
+          "Collectible Aesthetics - Each digital stamp features unique, artistic representations of landmarks and locations",
+          "Seamless Verification - Location check-ins use intuitive, frictionless verification methods",
+          "Social Discovery - Community features that inspire exploration through shared experiences"
+        ],
+        "media": [
+          {
+            "src": "/work/collectible.webp",
+            "width": 2000,
+            "height": 1986
+          },
+          {
+            "src": "/work/featured.webp",
+            "width": 1061,
+            "height": 2300
+          }
+        ]
+      },
+      {
+        "title": "Design System",
+        "paragraphs": [],
+        "items": [
+          "Researched blockchain UX patterns and best practices",
+          "Designed wallet connection and authentication flows",
+          "Created badge templates and customization tools",
+          "Developed event dashboard and analytics interface",
+          "Implemented responsive design for mobile claiming",
+          "Established visual language for Web3 interactions"
+        ],
+        "media": [
+          {
+            "src": "/work/poapdesign.webp",
+            "width": 1488,
+            "height": 972
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Heuristic",
+    "slug": "heuristic",
+    "cover": {
+      "src": "/work/heuristic1.webp",
+      "width": 2000,
+      "height": 825
+    },
+    "sections": [
+      {
+        "title": "Overview",
+        "paragraphs": [
+          "An AI-powered deal flow automation platform addressing a critical inefficiency in venture capital: ~62% of analysts spend less than 12 hours per week on high-value work. Heuristic transforms pitch decks, documents, and investment theses into structured insights in minutes, enabling VCs to reclaim 400+ hours per analyst annually while uncovering overlooked opportunities through thesis-aligned AI analysis."
+        ],
+        "items": [],
+        "media": []
+      },
+      {
+        "title": "Team",
+        "paragraphs": [
+          "Built by operators with deep AI expertise and success in sales, tech, and finance"
+        ],
+        "items": [],
+        "media": []
+      },
+      {
+        "title": "Goals",
+        "paragraphs": [],
+        "items": [
+          "Out-pace: Turn pitch decks into structured insights in minutes, not hours",
+          "Out-think: Find overlooked opportunities by aligning AI with your investment thesis",
+          "Out-maneuver: Save 400+ hours per analyst by automating memo drafting and data entry",
+          "Target €5B of inefficiency in the VC market through intelligent automation",
+          "Achieve €1.8M revenue with 150+ clients by Year 3"
+        ],
+        "media": [
+          {
+            "src": "/work/heuristiclogo.webp",
+            "width": 420,
+            "height": 420
+          }
+        ]
+      },
+      {
+        "title": "Core Platform Architecture",
+        "paragraphs": [
+          "Designed and built a comprehensive deal flow automation system that processes multiple input formats and delivers actionable insights through advanced AI."
+        ],
+        "items": [
+          "Built data extraction engine supporting PDF, XLSX, DOCX, and PPT formats",
+          "Implemented drag-and-drop interface for seamless document processing",
+          "Developed AI-powered data enrichment using external providers and latest LLMs",
+          "Created chat-driven filtering system (e.g., 'Show me Series A healthtech in EU with >30% MoM')",
+          "Engineered structured data outputs including filtered shortlists and risk scores",
+          "Built automated memo generation reducing drafting time by 80%"
+        ],
+        "media": [
+          {
+            "src": "/work/heuristicflow.webp",
+            "width": 2000,
+            "height": 621
+          }
+        ]
+      },
+      {
+        "title": "Competitive Advantage & Market Positioning",
+        "paragraphs": [
+          "Established Heuristic as the purpose-built VC solution in a market of generic automation tools, focusing on deeper data enrichment and CRM integration."
+        ],
+        "items": [
+          "Analyzed competitor landscape including Deckmatch, Hebbia, V7Go, and Carried AI",
+          "Developed VC-specific UX with investment thesis alignment capabilities",
+          "Built comprehensive data enrichment including founder history and market gap analysis",
+          "Implemented seamless integration with existing VC CRM workflows",
+          "Created differentiated pricing model: Basic, Pro, and Enterprise tiers",
+          "Positioned premium offering with superior ROI vs generic tools"
+        ],
+        "media": [
+          {
+            "src": "/work/companalysis.webp",
+            "width": 2000,
+            "height": 1950
+          }
+        ]
+      },
+      {
+        "title": "Business Development & Go-to-Market",
+        "paragraphs": [
+          "Executed strategic roadmap targeting the European VC market, with initial focus on UK and Netherlands, achieving measurable client success."
+        ],
+        "items": [
+          "Identified TAM of 3,400 global VCs, focusing on SAM of 817 European VCs",
+          "Secured BenedictPeax as pilot client, automating WBSO applications",
+          "Achieved significant time savings and cost reduction for pilot clients",
+          "Developed Q1 2025-Q1 2026 roadmap including Outbound Intelligence features",
+          "Targeted first-year ARR of €380K with 19 clients at €10K average",
+          "Raised €150K+ to accelerate product development and market expansion"
+        ],
+        "media": []
+      }
+    ]
+  },
+  {
+    "name": "Iris",
+    "slug": "iris",
+    "deck": "https://drive.google.com/file/d/1ARMe6sniE_5vsnnndPvFTuTknDzfkZVd/view",
+    "external": "https://starthub.london.edu/third-times-the-charm-why-hacklbs-2026-was-the-best-one-yet/",
+    "externalLabel": "HackLBS recap",
+    "sections": [
+      {
+        "title": "Overview",
+        "paragraphs": [
+          "I built Iris at London Business School’s HackLBS 2026. It’s a desktop app that lets people with ALS and other motor disabilities use a computer with their eyes and a standard webcam. Iris won the £3,000 Impact Award."
+        ],
+        "items": [],
+        "media": []
+      },
+      {
+        "title": "Moving the cursor",
+        "paragraphs": [
+          "The first step is calibration. You look at a series of targets so Iris can learn how the position of your eyes corresponds to a point on the screen. I used OpenCV and MediaPipe to track eye movement through the webcam."
+        ],
+        "items": [],
+        "media": []
+      },
+      {
+        "title": "Clicking",
+        "paragraphs": [
+          "Blinking creates a tricky problem for an eye tracker. Just as you try to click, the camera loses sight of your eyes.",
+          "I used a double blink for a click. Iris remembers where the cursor was at the first blink. The second confirms the click at that spot, even if your gaze has shifted in between."
+        ],
+        "items": [],
+        "media": []
+      },
+      {
+        "title": "Typing and speaking",
+        "paragraphs": [
+          "You can pick letters one at a time or look at groups of letters and let Iris suggest matching words, much like an old T9 phone keypad. An optional prediction mode suggests how to finish a sentence.",
+          "Once the message is ready, Iris can read it aloud. I included an offline speech option so the computer can still speak without an internet connection."
+        ],
+        "items": [],
+        "media": []
+      }
+    ]
+  }
+]

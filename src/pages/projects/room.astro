@@ -1,0 +1,53 @@
+---
+import Layout from "../../Layout.astro";
+---
+
+<Layout title="The room · Projects" back="/projects/" label="Work">
+  <main class="stage">
+    <article>
+      <h1 class="project-title">The room</h1>
+      <p>
+        What if you could explore my portfolio by sitting down at my desk? The
+        Macintosh holds my work. The map and the poster tell you a little more
+        about me.
+      </p>
+      <p>
+        I started with a photo taken from behind my chair. I kept that angle and
+        stripped away the side walls, window and wooden floor. Against white,
+        each object is easier to spot.
+      </p>
+      <p>
+        The little screen is only about 74 pixels wide in the original image.
+        When you open the Mac, a working desktop takes its place. The folders
+        are links you can use with a mouse, a keyboard or a thumb.
+      </p>
+      <a class="pill" href="/">
+        Return to the room ↗
+      </a>
+    </article>
+  </main>
+</Layout>
+<style>
+  article {
+    width: min(90vw, 960px);
+    margin: 4vh auto;
+  }
+  h1,
+  p {
+    max-width: 640px;
+    margin: auto;
+  }
+  h1 {
+    font-size: clamp(32px, 4.4vw, 62px);
+  }
+  p {
+    margin: 24px auto;
+    font-size: clamp(15px, 1.2vw, 17px);
+    line-height: 1.55;
+    letter-spacing: -0.02em;
+  }
+  .pill {
+    margin: 48px auto 0;
+    width: fit-content;
+  }
+</style>

@@ -1,0 +1,136 @@
+---
+import "./site.css";
+import { prints } from "./world/prints";
+import { ClientRouter } from "astro:transitions";
+const { title, back, label = "Room", gallery = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#fafafa" />
+    <title>{title} · Liam Bakker</title>
+    <meta
+      name="description"
+      content="Step inside Liam Bakker’s workspace. Open the Macintosh to explore his projects, or take a closer look at the wall."
+    />
+    <link rel="icon" href="/mac.svg" />
+    <ClientRouter fallback="swap" />
+  </head>
+  <body class:list={[back ? "inside" : "home", { gallery }]}>
+    <header>
+      {back && (
+        <a class="pill back" href={back}>
+          <span aria-hidden="true">←</span> {label}
+        </a>
+      )}
+      <nav aria-label="Room navigation">
+        {[
+          ["/", "Room"],
+          ...(back ? [["/?view=about", "About me"]] : []),
+          ["/projects/", "Work"],
+          ["/travel/", "World map"],
+          ["/jordan/", "Jordan poster"],
+          ["/jobs/", "Steve Jobs poster"],
+          ...prints.map((p) => ["/" + p.slug + "/", p.title]),
+        ].map(([url, name]) => (
+          <a
+            id={!back && url === "/" ? "wide" : undefined}
+            href={url}
+            aria-current={Astro.url.pathname === url ? "page" : undefined}
+          >
+            {name}
+            <span aria-hidden="true">↗</span>
+          </a>
+        ))}
+        {!back && (
+          <>
+            <button id="desk" aria-pressed="false">
+              At work
+            </button>
+            <button id="notebook" aria-pressed="false">
+              About me
+            </button>
+            <button id="music" aria-pressed="false">
+              Record player
+            </button>
+            <button id="rack" aria-pressed="false">
+              NVIDIA
+            </button>
+
+            <button id="pause">Pause motion</button>
+          </>
+        )}
+      </nav>
+    </header>
+    <slot />
+    <section
+      id="listen"
+      hidden
+      aria-label="Playback"
+      transition:persist="record-control"
+    >
+      <img crossorigin="anonymous" id="mini-cover" width="42" height="42" alt="" />
+      <div class="now" aria-live="polite" aria-atomic="true">
+        <strong id="mini-title"></strong>
+        <span id="mini-artist"></span>
+      </div>
+      <button id="mini-prev" aria-label="Previous track">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 5h3v14H4zM20 5 8 12l12 7z" />
+        </svg>
+      </button>
+      <button id="mini-play" aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="pause-icon" d="M6 4h4v16H6zm8 0h4v16h-4z" />
+          <path class="play-icon" d="M7 4v16l13-8z" />
+        </svg>
+      </button>
+      <button id="mini-next" aria-label="Next track">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M17 5h3v14h-3zM4 5l12 7-12 7z" />
+        </svg>
+      </button>
+    </section>
+    <script>
+      document.addEventListener("click", (e) => {
+        const target = e.target as Element;
+        if (target.closest(".gallery .stage") && !target.closest("a, button")) {
+          document.querySelector<HTMLAnchorElement>(".back")?.click();
+          return;
+        }
+        const link = target.closest<HTMLAnchorElement>(
+          "a[data-object]",
+        );
+        if (link)
+          try {
+            sessionStorage.setItem(
+              "last-object:" + location.pathname,
+              link.href,
+            );
+          } catch {}
+      });
+      window.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        if (document.activeElement?.closest("header nav")) {
+          (document.activeElement as HTMLElement).blur();
+          e.stopImmediatePropagation();
+        } else document.querySelector<HTMLAnchorElement>(".back")?.click();
+      });
+      document.addEventListener("astro:page-load", () => {
+        try {
+          const key = "last-object:" + location.pathname;
+          const last = sessionStorage.getItem(key);
+          if (!last) return;
+          const link = Array.from(
+            document.querySelectorAll<HTMLAnchorElement>("[data-object]"),
+          ).find((a) => a.href === last);
+          link?.focus({ preventScroll: true });
+          sessionStorage.removeItem(key);
+        } catch {}
+      });
+    </script>
+  </body>
+</html>

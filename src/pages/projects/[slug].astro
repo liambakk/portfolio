@@ -1,0 +1,223 @@
+---
+import Layout from "../../Layout.astro";
+import { projects } from "../../projects";
+export function getStaticPaths() {
+  return projects.map((project, i) => ({
+    params: { slug: project.slug },
+    props: { project, next: projects[(i + 1) % projects.length] },
+  }));
+}
+const {
+  project: { name, sections, external, externalLabel, deck },
+  next,
+} = Astro.props;
+const mediaLabel: Record<string, string> = {
+  screening: "Screening studies",
+  table: "Extracting study data",
+  reasons: "Recording exclusion reasons",
+  plot: "Forest plot",
+  prisma: "PRISMA flow diagram",
+  neura: "Neura live demo",
+  neurabox: "Neura extension demo",
+};
+---
+
+<Layout title={name} back="/projects/" label="Work">
+  <main class="study">
+    <div class="heading">
+      <h1 class="project-title">{name}</h1>
+      {(deck || external) && (
+        <div class="resources">
+          {deck && (
+            <a class="pill" href={deck} target="_blank" rel="noopener">
+              View deck
+            </a>
+          )}
+          {external && (
+            <a
+              aria-label={externalLabel || "Visit " + name + " website"}
+              href={external}
+              target="_blank"
+              rel="noopener"
+              class="pill"
+            >
+              {externalLabel ||
+                new URL(external).hostname.replace(/^www\./, "")}
+            </a>
+          )}
+        </div>
+      )}
+    </div>
+    <article>
+      {sections.map(({ title, paragraphs, items, media }, i) => (
+        <section>
+          <h2>
+            <small>{String(i + 1).padStart(2, "0")}</small>
+            {title}
+          </h2>
+          <div class="text">
+            {paragraphs.map((p) => (
+              <p>{p}</p>
+            ))}
+            {items.length > 0 && (
+              <ul>
+                {items.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            )}
+            {media.map(
+              (m) =>
+                "poster" in m && (
+                  <a class="demo" href={m.src} target="_blank" rel="noopener">
+                    Watch video ·{" "}
+                    {mediaLabel[m.src.split("/").pop()!.split(".")[0]] || title}
+                  </a>
+                ),
+            )}
+          </div>
+        </section>
+      ))}
+    </article>
+    <footer>
+      <div class="pill project-links">
+        <a href="/projects/">All projects</a>
+        <a href={"/projects/" + next.slug + "/"}>Next · {next.name}</a>
+      </div>
+    </footer>
+  </main>
+</Layout>
+<style>
+  .study {
+    width: min(90vw, 1040px);
+    margin: auto;
+    padding: clamp(100px, 13vh, 162px) 0 135px;
+  }
+  .heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .resources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .heading {
+    margin-bottom: clamp(22px, 4vw, 42px);
+  }
+  h1 {
+    font-size: clamp(32px, 4.4vw, 62px);
+    line-height: 1;
+    max-width: 100%;
+    text-wrap: balance;
+  }
+  section {
+    border-top: 1px solid #20212436;
+    padding: clamp(22px, 3vw, 42px) 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr);
+    gap: clamp(16px, 3vw, 46px);
+  }
+  h2 {
+    margin: 0;
+    font-size: clamp(19px, 1.8vw, 26px);
+    font-weight: 400;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  small {
+    display: block;
+    font: 500 12px monospace;
+    color: #646467;
+    margin-bottom: 12px;
+    letter-spacing: 0;
+  }
+  .text {
+    font-size: clamp(15px, 1.2vw, 17px);
+    line-height: 1.55;
+    letter-spacing: -0.016em;
+    max-width: 68ch;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  section:first-child .text {
+    font-size: clamp(17px, 1.5vw, 21px);
+    letter-spacing: -0.028em;
+    line-height: 1.38;
+  }
+  p + p,
+  p + ul {
+    margin-top: 1em;
+  }
+  ul {
+    padding-left: 1em;
+    margin-bottom: 0;
+  }
+  ul:first-child {
+    margin-top: 0;
+  }
+  li + li {
+    margin-top: 0.7em;
+  }
+  .demo {
+    display: block;
+    width: fit-content;
+    margin-top: 1em;
+    font-size: 0.9em;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  footer {
+    border-top: 1px solid #20212436;
+    padding-top: 36px;
+  }
+  .project-links {
+    width: fit-content;
+    max-width: 100%;
+    padding: 0;
+    gap: 0;
+    align-items: stretch;
+    overflow: hidden;
+  }
+  .project-links a {
+    display: grid;
+    place-items: center;
+    padding: 8px clamp(12px, 2vw, 18px);
+    min-height: 44px;
+    text-align: center;
+    text-wrap: balance;
+    outline-offset: -4px;
+  }
+  .project-links a:first-child {
+    white-space: nowrap;
+  }
+  .project-links::before {
+    content: "";
+    order: 1;
+    align-self: center;
+    flex: 0 0 1px;
+    height: 18px;
+    background: #20212430;
+  }
+  .project-links a:last-child {
+    order: 2;
+  }
+  .project-links a:hover {
+    background: #2021240a;
+  }
+  @media (max-width: 700px) {
+    section {
+      grid-template-columns: 1fr;
+    }
+    .study {
+      padding-top: 95px;
+    }
+    .heading {
+      gap: 14px;
+    }
+  }
+</style>

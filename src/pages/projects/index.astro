@@ -1,0 +1,269 @@
+---
+import Layout from "../../Layout.astro";
+import { folders } from "../../projects";
+---
+
+<Layout title="Work" back="/">
+  <main class="stage">
+    <section class="machine" aria-label="Macintosh">
+      <img
+        class="case"
+        src="/images/macintosh.webp"
+        alt=""
+        fetchpriority="high"
+      />
+      <div class="screen">
+        <img class="finder" crossorigin="anonymous" src="/finder.svg" alt="" />
+        <div class="menubar">
+          <button hidden aria-label="List view" aria-pressed="false"></button>
+        </div>
+        <section class="window" aria-label="Work">
+          <a class="close" href="/" aria-label="Close Work"></a>
+          <div role="tablist" aria-label="Work">
+            <button
+              role="tab"
+              id="projects-tab"
+              aria-label="Projects"
+              aria-controls="projects-panel"
+              aria-selected="true"
+            ></button>
+            <button
+              role="tab"
+              id="papers-tab"
+              aria-label="Papers"
+              aria-controls="papers-panel"
+              aria-selected="false"
+              tabindex="-1"
+            ></button>
+          </div>
+          <div
+            id="papers-panel"
+            role="tabpanel"
+            aria-labelledby="papers-tab"
+            tabindex="0"
+            hidden
+          >
+            <span>0 items</span>
+            No papers yet
+          </div>
+          <div
+            class="folders"
+            id="projects-panel"
+            role="tabpanel"
+            aria-labelledby="projects-tab"
+          >
+            {folders.map(({ slug, name }) => (
+              <a
+                data-object
+                href={`/projects/${slug}/`}
+                class="folder"
+                aria-label={name}
+              >
+                <span>{name}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+</Layout>
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const button = document.querySelector<HTMLButtonElement>(
+      ".machine .menubar button",
+    );
+    if (!button) return;
+    const finder = document.querySelector(".window")!;
+    const tabs = Array.from(
+      finder.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
+    );
+    function selectTab(active: HTMLButtonElement) {
+      for (const tab of tabs) {
+        const selected = tab === active;
+        tab.tabIndex = selected ? 0 : -1;
+        tab.setAttribute("aria-selected", String(selected));
+        document.getElementById(tab.getAttribute("aria-controls")!)!.hidden =
+          !selected;
+      }
+      button.disabled = active.id === "papers-tab";
+    }
+    for (const tab of tabs) {
+      tab.onclick = () => selectTab(tab);
+      tab.onkeydown = (event) => {
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key))
+          return;
+        event.preventDefault();
+        const next =
+          event.key === "Home"
+            ? tabs[0]
+            : event.key === "End"
+              ? tabs[1]
+              : tabs.find((t) => t !== tab)!;
+        selectTab(next);
+        next.focus();
+      };
+    }
+    button.hidden = false;
+    button.onclick = () => {
+      const list = finder.classList.toggle("list");
+      button.setAttribute("aria-pressed", String(list));
+      button.setAttribute("aria-label", list ? "Icon view" : "List view");
+      button.textContent = list ? "Icon view" : "";
+    };
+  });
+</script>
+<style>
+  .stage {
+    padding: 0;
+  }
+  .machine {
+    position: relative;
+    width: var(--mac-width);
+    aspect-ratio: 249/337;
+  }
+  .case,
+  .finder {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .case {
+    border-radius: 6% / 4.5%;
+    box-shadow: 0 18px 36px -16px #33291b55;
+  }
+  /* Use the same texture as the desk. All targets scale in its coordinate space. */
+  .screen {
+    position: absolute;
+    inset: 18.5% 13.85% 41.7%;
+    container-type: inline-size;
+    color: #10110e;
+    font:
+      bold 3.5cqw Arial,
+      sans-serif;
+  }
+  .screen :is(button, a) {
+    position: absolute;
+    border-radius: 0;
+    padding: 0;
+    min-height: 0;
+    outline-offset: -2px;
+  }
+  .menubar button {
+    right: 5%;
+    top: 1%;
+    width: 20%;
+    height: 11%;
+    font:
+      bold 3.5cqw Arial,
+      sans-serif;
+  }
+  .menubar button[aria-pressed="true"] {
+    background: #fafbf4;
+  }
+  .close {
+    top: 14%;
+    left: 3%;
+    width: 8%;
+    height: 12%;
+  }
+  .screen [role="tab"] {
+    top: 25.6%;
+    height: 10.45%;
+  }
+  #projects-tab {
+    left: 3.1%;
+    width: 24.4%;
+  }
+  #papers-tab {
+    left: 27.5%;
+    width: 21.7%;
+  }
+  .screen #projects-tab[aria-selected="false"],
+  .screen #papers-tab[aria-selected="true"] {
+    backdrop-filter: invert(1);
+  }
+  .window [role="tabpanel"][hidden] {
+    display: none;
+  }
+  #papers-panel:not([hidden]) {
+    position: absolute;
+    inset: 36.35% 4.1% 5.5% 3.3%;
+    display: grid;
+    place-items: center;
+    background: #fafbf4;
+    font:
+      bold 3.7cqw Arial,
+      sans-serif;
+  }
+  #papers-panel span {
+    position: absolute;
+    bottom: 102%;
+    right: 0;
+    padding-right: 2.7cqw;
+    width: 25%;
+    background: #fafbf4;
+    text-align: right;
+    font:
+      bold 3.1cqw/6.65cqw Arial,
+      sans-serif;
+  }
+  .menubar button:disabled {
+    cursor: default;
+    pointer-events: none;
+    background: #fafbf4aa;
+  }
+  .folders {
+    position: absolute;
+    inset: 36.4% 4.2% 5.5% 3.5%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+  }
+  .screen .folder {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .folder span {
+    display: none;
+  }
+  .screen :is(button:not([role="tab"]), a):hover {
+    backdrop-filter: invert(1);
+  }
+  .screen [role="tab"][aria-selected="false"]:hover {
+    background: #80808033;
+  }
+  .menubar button[aria-pressed="true"]:hover,
+  .list .folder:hover {
+    background: #111;
+    color: white;
+  }
+  .list .folders {
+    display: flex;
+    flex-direction: column;
+    background: #fafbf4;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .list .folder {
+    gap: 2cqw;
+    flex: 1 0 36px;
+    min-height: 36px;
+    padding: 0 3cqw;
+    font:
+      bold max(13px, 3.6cqw) Arial,
+      sans-serif;
+  }
+  .list .folder::before {
+    content: "";
+    width: 5cqw;
+    height: 3.5cqw;
+    background: white;
+    border: 1px solid #111;
+    box-shadow: inset 0 1cqw #ccc;
+  }
+  .list .folder span {
+    display: inline;
+  }
+</style>
