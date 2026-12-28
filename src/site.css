@@ -210,13 +210,20 @@ nav {
 .no-gl nav button {
   display: none;
 }
-@view-transition {
-  navigation: auto;
+/* Avoid painting an outgoing page or stale playback metadata over live UI. */
+:root:not(.opening)::view-transition-old(root),
+::view-transition-old(playing-record) {
+  display: none;
 }
-@media (prefers-reduced-motion: reduce) {
-  @view-transition {
-    navigation: none;
-  }
+:root:not(.opening)::view-transition-new(root),
+:root:not(.opening)::view-transition-group(root),
+::view-transition-new(playing-record),
+::view-transition-group(playing-record) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-group(playing-record) {
+  z-index: 20;
 }
 .home header {
   justify-content: flex-end;
@@ -238,10 +245,10 @@ nav {
   animation-duration: 240ms;
 }
 .opening::view-transition-old(root) {
-  animation: room-away 340ms ease-out both;
+  animation: room-away 210ms ease-out both;
 }
 .opening::view-transition-new(root) {
-  animation: room-away 270ms 180ms ease-in-out reverse both;
+  animation: room-away 250ms 210ms ease-in-out reverse both;
 }
 @keyframes room-away {
   from {
@@ -263,7 +270,7 @@ nav {
 }
 #player,
 #listen[hidden],
-body[data-mode="music"] #listen {
+body[data-mode="music"]:has(.room #player) #listen {
   display: none;
 }
 #listen {

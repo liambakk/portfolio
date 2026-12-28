@@ -17,14 +17,19 @@ export function player(redraw: () => void, exit: () => void) {
     cover = q<HTMLImageElement>("mini-cover");
   const miniTitle = q("mini-title"),
     miniArtist = q("mini-artist");
-  let index = 0,
-    started = false;
+  let started = false;
+  // The assigned source changes synchronously, even while currentSrc still
+  // refers to the previous resource during the browser's loading algorithm.
+  function currentIndex() {
+    const src = audio.getAttribute("src");
+    return albums.findIndex((album) => album.src === src);
+  }
   function stamp(value: number) {
     const s = Math.round(value);
     return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
   }
   function progress() {
-    const duration = audio.duration || albums[index].duration;
+    const duration = audio.duration || albums[currentIndex()].duration;
     seek.value = String((1000 * audio.currentTime) / duration);
     seek.style.setProperty("--progress", Number(seek.value) / 10 + "%");
     const time = stamp(audio.currentTime) + " / " + stamp(duration);
@@ -41,23 +46,28 @@ export function player(redraw: () => void, exit: () => void) {
     miniPlay.setAttribute("aria-label", playing ? "Pause" : "Resume");
     redraw();
   }
-  function select(step: number, continuePlaying = !audio.paused) {
-    audio.pause();
-    index = (index + step + albums.length) % albums.length;
+  function syncTrack() {
+    const index = currentIndex();
     const album = albums[index];
     title.textContent = miniTitle.textContent = album.title;
     artist.textContent = miniArtist.textContent = album.artist;
-    cover.src = album.cover;
+    if (cover.getAttribute("src") !== album.cover) cover.src = album.cover;
     miniTitle.title = album.title;
-    number.textContent = "0" + (index + 1) + " / 04";
-    audio.src = album.src;
+    number.textContent = [index + 1, albums.length]
+      .map((n) => String(n).padStart(2, "0")).join(" / ");
     status.textContent = album.label;
-    seek.value = "0";
-    seek.style.setProperty("--progress", "0%");
-    seek.disabled = true;
-    clock.textContent = "0:00 / " + stamp(album.duration);
-    if (continuePlaying) toggle();
+    seek.disabled = !Number.isFinite(audio.duration);
+    progress();
     buttons();
+  }
+  function select(step: number, continuePlaying = !audio.paused) {
+    const index = (currentIndex() + step + albums.length) % albums.length;
+    audio.pause();
+    audio.src = albums[index].src;
+    audio.load();
+    if (continuePlaying) toggle();
+    syncTrack();
+    document.dispatchEvent(new Event("record-change"));
   }
   function toggle() {
     if (!audio.paused) {
@@ -65,13 +75,22 @@ export function player(redraw: () => void, exit: () => void) {
       return;
     }
     if (audio.error) audio.load();
-    status.textContent = albums[index].label;
+    const track = albums[currentIndex()];
+    status.textContent = track.label;
     audio.play().catch((e) => {
-      if (e.name !== "AbortError")
+      if (e.name !== "AbortError" && track === albums[currentIndex()] && audio.paused)
         status.textContent = "Couldn’t play. Press play to retry.";
     });
   }
   audio.onplay = audio.onpause = buttons;
+  audio.onplaying = syncTrack;
+  // Astro persists the compact controls while the room itself is detached.
+  function restorePlayer() {
+    if (!listen.isConnected) q("listen").replaceWith(listen);
+    syncTrack();
+  }
+  document.addEventListener("astro:after-swap", restorePlayer);
+  window.addEventListener("pageshow", restorePlayer);
   audio.onended = () => {
     if (audio.ended) select(1, true);
   };
@@ -104,12 +123,13 @@ export function player(redraw: () => void, exit: () => void) {
     if (e.key === "ArrowRight") select(1);
   });
 
-  select(0);
+  audio.src = albums[0].src;
+  syncTrack();
   return {
     select,
     toggle,
     get index() {
-      return index;
+      return currentIndex();
     },
     audio,
   };

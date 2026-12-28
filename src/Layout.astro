@@ -94,6 +94,28 @@ const { title, back, label = "Room", gallery = false } = Astro.props;
       </button>
     </section>
     <script>
+      // Keep one transition at a time, even when a second navigation begins
+      // before the first destination finishes loading.
+      let active: ViewTransition | undefined;
+      function finishTransition() {
+        // Skipping before the snapshot is ready rejects the ready promise.
+        active?.ready.catch(() => {});
+        active?.skipTransition();
+        active = undefined;
+        document.documentElement.classList.remove("opening");
+      }
+      document.addEventListener("astro:before-preparation", finishTransition);
+      document.addEventListener("astro:before-swap", ({ viewTransition }) => {
+        active = viewTransition;
+        const done = () => {
+          if (active !== viewTransition) return;
+          active = undefined;
+          document.documentElement.classList.remove("opening");
+        };
+        viewTransition.finished.then(done, done);
+      });
+      document.addEventListener("record-change", finishTransition);
+
       document.addEventListener("click", (e) => {
         const target = e.target as Element;
         if (target.closest(".gallery .stage") && !target.closest("a, button")) {

@@ -210,6 +210,8 @@ export async function start() {
   const detailImages: Record<string, string> = {
     projects: "/images/macintosh.webp",
     jordan: "/images/print.webp",
+    jobs: "/textures/jobs.webp",
+    travel: "/atlas.svg",
     ...Object.fromEntries(
       prints.map(({ slug }) => [slug, "/images/" + slug + ".webp"]),
     ),
@@ -273,7 +275,7 @@ export async function start() {
       fov = startFov;
       if (t === 1) {
         leaving = true;
-        void navigate(paths[id]);
+        void navigate(paths[id], { info: { zoom: id } });
       }
     };
   }
@@ -313,34 +315,44 @@ export async function start() {
   resize();
   camera.position.copy(aim);
   focus.copy(goal);
-  let layer: HTMLCanvasElement | undefined;
+  // Only a completed camera move owns a snapshot. Back/forward and shortcuts
+  // may start from an entirely different camera position.
+  let pending: { signal: AbortSignal; layer: HTMLCanvasElement } | undefined;
+  function clearLayer() {
+    pending?.layer.remove();
+    pending = undefined;
+  }
   document.addEventListener("astro:before-preparation", (event) => {
-    if (!home.isConnected || reduced || !supportsViewTransitions) return;
-    const id = Object.keys(paths).find(
-      (key) => paths[key] === event.to.pathname,
-    );
-    if (!id) return;
+    clearLayer();
+    if (!home.isConnected) return;
+    hint.hidden = true;
+    const id = event.info?.zoom;
+    zoom = undefined;
+    leaving = true;
+    event.signal.addEventListener("abort", () => {
+      if (pending?.signal === event.signal) clearLayer();
+      if (home.isConnected) {
+        leaving = false;
+        dirty = true;
+      }
+    }, { once: true });
+    if (reduced || !supportsViewTransitions || !id || paths[id] !== event.to.pathname) return;
     const load = event.loader;
     event.loader = async () => {
       await load();
-      if (event.signal.aborted || event.defaultPrevented) return;
-      hint.hidden = true;
+      if (event.signal.aborted || event.defaultPrevented || !home.isConnected) return;
       shimmer(0, false);
-      layer = lift(renderer, world, camera, objects[id]);
-      leaving = true;
+      const layer = lift(renderer, world, camera, objects[id]);
+      if (layer) pending = { signal: event.signal, layer };
     };
   });
   document.addEventListener("astro:before-swap", (event) => {
-    if (layer) {
-      const root = event.newDocument.documentElement;
-      root.classList.add("opening");
-      event.viewTransition.finished.finally(() =>
-        document.documentElement.classList.remove("opening"),
-      );
+    if (pending?.signal === event.signal && !event.signal.aborted) {
+      event.newDocument.documentElement.classList.add("opening");
     }
   });
   document.addEventListener("astro:after-swap", () => {
-    layer = undefined;
+    clearLayer();
     if (!document.body.classList.contains("home")) return;
     q(".room").replaceWith(home);
     q("header").replaceWith(header);
@@ -354,6 +366,7 @@ export async function start() {
     focus.copy(goal);
     camera.lookAt(focus);
     camera.updateProjectionMatrix();
+    room.spin(music.index, music.audio.currentTime, !music.audio.paused, 0, true);
     renderer.render(world, camera);
   });
   window.addEventListener("keydown", (e) => {
