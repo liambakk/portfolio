@@ -133,11 +133,11 @@ const papers = [
 </script>
 <style>
   .stage {
-    padding: 0;
+    padding: 0 0 var(--player-space);
   }
   .machine {
     position: relative;
-    width: var(--mac-width);
+    width: min(var(--mac-width), calc(98cqh * 249 / 337));
     aspect-ratio: 249/337;
   }
   .case,
@@ -276,16 +276,13 @@ const papers = [
     display: flex;
     flex-direction: column;
     background: #fafbf4;
-    overflow: auto;
-    overscroll-behavior: contain;
   }
   .list .folder {
     gap: 2cqw;
-    flex: 1 0 36px;
-    min-height: 36px;
+    flex: 1;
     padding: 0 3cqw;
     font:
-      bold max(13px, 3.6cqw) Arial,
+      bold 3.6cqw Arial,
       sans-serif;
   }
   .list .folder::before {

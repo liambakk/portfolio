@@ -4,10 +4,11 @@ import PlaybackIcon from "./PlaybackIcon.astro";
 import { prints } from "./world/prints";
 import { ClientRouter } from "astro:transitions";
 const { title, back, label = "Room", gallery = false } = Astro.props;
+const project = back === "/projects/";
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class:list={{ "fixed-view": !project }}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -24,55 +25,54 @@ const { title, back, label = "Room", gallery = false } = Astro.props;
   <body class:list={[back ? "inside" : "home", { gallery }]}>
     <header>
       {back ? (
-        <>
-          <a class="pill back" href="/" aria-label="Back to room">
-            <span aria-hidden="true">←</span> Room
-          </a>
-          {back !== "/" && <a class="pill" href={back}>{label}</a>}
-        </>
+        <a class="pill back" href={back} aria-label={project ? "Back to Work" : "Back to room"}>
+          <span aria-hidden="true">←</span> {label}
+        </a>
       ) : (
         <button type="button" id="leave" class="pill back" aria-label="Back to room">
           <span aria-hidden="true">←</span> Room
         </button>
       )}
-      <nav aria-label="Room navigation">
-        {[
-          ["/", "Room"],
-          ...(back ? [["/?view=about", "About me"]] : []),
-          ["/projects/", "Work"],
-          ["/travel/", "World map"],
-          ["/jordan/", "Jordan poster"],
-          ["/jobs/", "Steve Jobs poster"],
-          ...prints.map((p) => ["/" + p.slug + "/", p.title]),
-        ].map(([url, name]) => (
-          <a
-            id={!back && url === "/" ? "wide" : undefined}
-            href={url}
-            aria-current={Astro.url.pathname === url ? "page" : undefined}
-          >
-            {name}
-            <span aria-hidden="true">↗</span>
-          </a>
-        ))}
-        {!back && (
-          <>
-            <button id="desk" aria-pressed="false">
-              At work
-            </button>
-            <button id="notebook" aria-pressed="false">
-              About me
-            </button>
-            <button id="music" aria-pressed="false">
-              Record player
-            </button>
-            <button id="rack" aria-pressed="false">
-              NVIDIA
-            </button>
+      {!project && (
+        <nav aria-label="Room navigation">
+          {[
+            ["/", "Room"],
+            ...(back ? [["/?view=about", "About me"]] : []),
+            ["/projects/", "Work"],
+            ["/travel/", "World map"],
+            ["/jordan/", "Jordan poster"],
+            ["/jobs/", "Steve Jobs poster"],
+            ...prints.map((p) => ["/" + p.slug + "/", p.title]),
+          ].map(([url, name]) => (
+            <a
+              id={!back && url === "/" ? "wide" : undefined}
+              href={url}
+              aria-current={Astro.url.pathname === url ? "page" : undefined}
+            >
+              {name}
+              <span aria-hidden="true">↗</span>
+            </a>
+          ))}
+          {!back && (
+            <>
+              <button id="desk" aria-pressed="false">
+                At work
+              </button>
+              <button id="notebook" aria-pressed="false">
+                About me
+              </button>
+              <button id="music" aria-pressed="false">
+                Record player
+              </button>
+              <button id="rack" aria-pressed="false">
+                NVIDIA
+              </button>
 
-            <button id="pause">Pause motion</button>
-          </>
-        )}
-      </nav>
+              <button id="pause">Pause motion</button>
+            </>
+          )}
+        </nav>
+      )}
     </header>
     <slot />
     <div id="route-error" role="alert" class="recovery pill" hidden>

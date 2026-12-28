@@ -22,7 +22,7 @@ import Layout from "../../Layout.astro";
 </Layout>
 <style>
   section {
-    width: min(90vw, 105svh, 1080px);
+    width: min(90vw, 105svh, 1080px, 166cqh);
   }
   .frame {
     /* Match the proportions of the 1.25 × 0.744 frame in the room. */
@@ -48,7 +48,7 @@ import Layout from "../../Layout.astro";
   }
   @media (max-width: 550px) {
     section {
-      width: 92vw;
+      width: min(92vw, 166cqh);
     }
   }
 </style>

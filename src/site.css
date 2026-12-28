@@ -9,6 +9,21 @@
   color: var(--ink);
   background: var(--paper);
 }
+html.fixed-view,
+.fixed-view body {
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.fixed-view .stage {
+  height: 100dvh;
+  min-height: 0;
+  container-type: size;
+  --player-space: 0px;
+}
+.fixed-view:has(#listen:not([hidden])) .stage {
+  --player-space: calc(74px + max(16px, env(safe-area-inset-bottom)));
+}
 body,
 h1,
 h2,
@@ -103,7 +118,7 @@ nav span {
 }
 /* Keep the artwork centered independently of its caption. */
 .gallery .stage {
-  padding: 48px 4vw;
+  padding: 48px 4vw max(48px, var(--player-space));
   cursor: zoom-out;
 }
 .caption {
@@ -383,9 +398,6 @@ body[data-mode="music"]:has(.room #player) #listen {
 :is(#play, #mini-play).playing .play-icon,
 :is(#play, #mini-play):not(.playing) .pause-icon {
   display: none;
-}
-.inside:has(#listen:not([hidden])) .stage {
-  margin-bottom: calc(88px + env(safe-area-inset-bottom));
 }
 #player {
   position: fixed;

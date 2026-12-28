@@ -12,7 +12,7 @@ const { slug, title, alt, aspect } = Astro.props;
 
 <Layout gallery title={title} back="/">
   <main class="stage">
-    <figure style={`width:min(88vw,${aspect * 70}svh,860px)`}>
+    <figure style={`width:min(88vw,${aspect * 70}svh,860px, ${aspect * 100}cqh)`}>
       <figcaption class="caption">{title}</figcaption>
       <img
         class="print"
