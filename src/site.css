@@ -466,7 +466,7 @@ header nav:not(:focus-within) {
 }
 .pill:hover,
 nav :is(a, button):hover,
-:is(.controls, #listen) button:not(#mini-play, #play):hover {
+:is(.controls, #listen) button:not(#mini-play, #play, #next):hover {
   background: linear-gradient(150deg, #ffffffed, #dce2ebaa);
   box-shadow: var(--rim);
 }
