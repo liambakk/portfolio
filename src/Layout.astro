@@ -11,7 +11,7 @@ const { title, back, label = "Room", gallery = false } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#fafafa" />
-    <title>{title} · Liam Bakker</title>
+    <title>{title ? `${title} · Liam Bakker` : "Liam Bakker"}</title>
     <meta
       name="description"
       content="Step inside Liam Bakker’s workspace. Open the Macintosh to explore his projects, or take a closer look at the wall."
