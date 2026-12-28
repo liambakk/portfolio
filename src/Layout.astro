@@ -23,10 +23,17 @@ const { title, back, label = "Room", gallery = false } = Astro.props;
   </head>
   <body class:list={[back ? "inside" : "home", { gallery }]}>
     <header>
-      {back && (
-        <a class="pill back" href={back}>
-          <span aria-hidden="true">←</span> {label}
-        </a>
+      {back ? (
+        <>
+          <a class="pill back" href="/" aria-label="Back to room">
+            <span aria-hidden="true">←</span> Room
+          </a>
+          {back !== "/" && <a class="pill" href={back}>{label}</a>}
+        </>
+      ) : (
+        <button type="button" id="leave" class="pill back" aria-label="Back to room">
+          <span aria-hidden="true">←</span> Room
+        </button>
       )}
       <nav aria-label="Room navigation">
         {[
@@ -130,7 +137,7 @@ const { title, back, label = "Room", gallery = false } = Astro.props;
 
       document.addEventListener("click", (e) => {
         const target = e.target as Element;
-        if (target.closest(".gallery .stage") && !target.closest("a, button")) {
+        if (target.closest(".gallery .stage") && !target.closest("a, button, .frame")) {
           document.querySelector<HTMLAnchorElement>(".back")?.click();
           return;
         }
@@ -150,7 +157,7 @@ const { title, back, label = "Room", gallery = false } = Astro.props;
         if (document.activeElement?.closest("header nav")) {
           (document.activeElement as HTMLElement).blur();
           e.stopImmediatePropagation();
-        } else document.querySelector<HTMLAnchorElement>(".back")?.click();
+        } else document.querySelector<HTMLAnchorElement>("a.back")?.click();
       });
       document.addEventListener("astro:page-load", () => {
         try {

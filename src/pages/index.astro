@@ -1,13 +1,18 @@
 ---
+import { readFileSync } from "node:fs";
 import { email, story, companyUrl, company } from "../world/about";
 import PlaybackIcon from "../PlaybackIcon.astro";
 import Layout from "../Layout.astro";
+
+// Inline the favicon so the mark paints before the room bundle loads.
+const monogram = readFileSync("public/favicon.svg", "utf8");
 ---
 
 <Layout>
   <main class="room" aria-label="Liam’s 3D workspace">
     <canvas aria-label="Drag to look around the room. Press Tab for keyboard navigation."></canvas>
     <div id="loading" role="status">
+      <div class="monogram" aria-hidden="true" set:html={monogram}></div>
       <span>Opening the room…</span>
       <a href="/projects/">Open work ↗</a>
     </div>
@@ -55,11 +60,7 @@ import Layout from "../Layout.astro";
         <span id="audio-status" role="status"></span>
         <span id="clock"></span>
       </div>
-      <button id="leave" class="pill">
-        ← Room
-      </button>
     </section>
-
   </main>
   <script>
     import { start } from "../world/start";

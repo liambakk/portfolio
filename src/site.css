@@ -106,10 +106,6 @@ nav span {
   padding: 48px 4vw;
   cursor: zoom-out;
 }
-.gallery .back:not(:focus-visible) {
-  clip-path: inset(50%);
-  pointer-events: none;
-}
 .caption {
   display: block;
   width: 100%;
@@ -138,7 +134,6 @@ nav span {
   display: block;
   cursor: grab;
 }
-#loading,
 .hint {
   position: absolute;
   left: 50%;
@@ -146,21 +141,56 @@ nav span {
   white-space: nowrap;
 }
 #loading {
-  top: 50%;
-  font-size: 15px;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--paper);
+  font-size: 14px;
 }
 #loading:not([hidden]) {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  justify-content: center;
-  width: max-content;
-  max-width: calc(100vw - 24px);
+  display: grid;
+  place-items: center;
+}
+.monogram {
+  width: clamp(52px, 5vw, 72px);
+}
+.monogram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.monogram path {
+  fill: var(--ink);
+}
+#loading span,
+#loading a {
+  position: absolute;
+  top: calc(50% + 48px);
+}
+body:not(.no-gl) #loading span {
+  clip-path: inset(50%);
 }
 #loading a {
   text-underline-offset: 3px;
   text-decoration: underline;
+}
+.no-gl #loading a {
+  top: calc(50% + 76px);
+}
+body:not(.no-gl) #loading a:not(:focus) {
+  animation: reveal-work 160ms 2s backwards;
+}
+@keyframes reveal-work {
+  from { visibility: hidden; opacity: 0; }
+  to { visibility: visible; opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .monogram {
+    animation: breathe 1.1s ease-in-out infinite alternate;
+  }
+  @keyframes breathe {
+    to { opacity: 0.48; }
+  }
 }
 button {
   cursor: pointer;
@@ -235,8 +265,8 @@ nav {
 ::view-transition-group(playing-record) {
   z-index: 20;
 }
-.home header {
-  justify-content: flex-end;
+body:not([data-mode]) #leave, body[data-mode="wide"] #leave {
+  display: none;
 }
 
 /* The real detail stays in its normal layout throughout the camera move. */
@@ -256,6 +286,15 @@ nav {
 }
 .zooming :is(header, .caption) {
   animation: show-detail 200ms 620ms both;
+}
+.zooming.returning :is(header, .caption) {
+  animation: show-detail 200ms reverse both;
+}
+.returning .stage, .returning header {
+  pointer-events: none;
+}
+.returning header > * {
+  pointer-events: none;
 }
 @keyframes show-detail {
   from { opacity: 0; }
@@ -348,18 +387,21 @@ body[data-mode="music"]:has(.room #player) #listen {
 .inside:has(#listen:not([hidden])) .stage {
   margin-bottom: calc(88px + env(safe-area-inset-bottom));
 }
-@media (max-width: 480px) {
-  #listen {
-    right: 50%;
-    transform: translateX(50%);
-    width: calc(100vw - 24px);
-  }
-}
 #player {
-  position: absolute;
+  position: fixed;
   bottom: max(22px, env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
+  inset-inline: 0;
+  margin-inline: auto;
+}
+@media (max-width: 740px), (hover: none) and (pointer: coarse) {
+  #listen, #player {
+    inset-inline: 0;
+    margin-inline: auto;
+    bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  #listen {
+    width: min(456px, calc(100% - 24px));
+  }
 }
 body[data-mode="music"] #player {
   display: grid;
@@ -425,11 +467,6 @@ body[data-mode="music"] #player {
   flex: 1;
   color: #494950;
 }
-#leave {
-  position: fixed;
-  left: 0;
-  bottom: calc(100% + 10px);
-}
 @media (max-width: 520px) {
   body[data-mode="music"] #player {
     padding: 12px;
@@ -447,8 +484,6 @@ body[data-mode="music"] #player {
   }
 }
 
-/* The player backdrop is a sibling layer so the floating Room pill
-   can sample the scene independently of the panel. */
 #player::before {
   content: "";
   position: absolute;
@@ -456,10 +491,6 @@ body[data-mode="music"] #player {
   border-radius: inherit;
   z-index: -1;
   pointer-events: none;
-}
-#loading {
-  padding: 10px 16px;
-  border-radius: 999px;
 }
 :root {
   --frost: linear-gradient(150deg, #ffffffdc, #ecf0f69c 56%, #ffffffbd);
@@ -469,7 +500,7 @@ body[data-mode="music"] #player {
     0 2px 5px #18192509, 0 7px 20px #16182714;
   --blur: blur(18px) saturate(150%);
 }
-:is(.pill, .hint, #loading, header nav, #listen),
+:is(.pill, .hint, header nav, #listen),
 #player::before {
   background: var(--frost);
   border: 1px solid #ffffffb8;

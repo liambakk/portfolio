@@ -26,12 +26,13 @@ export function lift(
   camera: T.PerspectiveCamera,
   item: T.Group,
   home: HTMLElement,
+  returning?: { signal: AbortSignal; prepare: () => void; done: () => void },
 ) {
   const surface = face(item.name);
   const detail = document.querySelector<HTMLElement>(
     ".stage :is(.machine, .frame, .print)",
   );
-  if (!surface || !detail) return;
+  if (!surface || !detail) return returning?.done();
 
   // Use the already laid out, interactive page as the final frame. Keep the
   // room behind it only while the two share the same projected rectangle.
@@ -39,6 +40,10 @@ export function lift(
   const body = document.body;
   body.classList.add("zooming");
   body.prepend(canvas);
+  if (returning) {
+    body.classList.add("returning");
+    returning.prepare();
+  }
   const viewport = canvas.getBoundingClientRect();
   const dest = detail.getBoundingClientRect();
   const center = item.localToWorld(new T.Vector3(0, surface.y, surface.z));
@@ -56,18 +61,21 @@ export function lift(
   let frame = 0;
 
   // A stationary pointer shouldn't activate the folder that slides under it.
-  if (item.name === "projects") detail.classList.add("await-pointer");
+  if (!returning && item.name === "projects") detail.classList.add("await-pointer");
 
   function finish() {
     cancelAnimationFrame(frame);
-    if (item.name === "projects") {
+    if (!returning && item.name === "projects") {
       detail.addEventListener(
         "pointermove",
         () => detail.classList.remove("await-pointer"),
         { once: true },
       );
     }
-    body.classList.remove("zooming");
+    body.classList.remove("zooming", "returning");
+    document.removeEventListener("astro:before-swap", finish);
+    returning?.signal.removeEventListener("abort", finish);
+    returning?.done();
     canvas.style.removeProperty("opacity");
     detail.style.removeProperty("transform");
     detail.style.removeProperty("opacity");
@@ -86,13 +94,17 @@ export function lift(
       ? [detail]
       : Array.from(detail.querySelectorAll("img"));
   let ready = Infinity;
-  void Promise.allSettled(images.map((image) => image.decode())).then(() => {
-    ready = performance.now();
-  });
+  if (!returning) {
+    void Promise.allSettled(images.map((image) => image.decode())).then(() => {
+      ready = performance.now();
+    });
+  }
   function draw(now: number) {
-    const p = smoothstep(now - began, 0, 820);
-    const fade = smoothstep(now - Math.max(began + 490, ready), 0, 210);
-    if (p === 1 && fade === 1) {
+    const elapsed = now - began;
+    const time = returning ? 820 - elapsed : elapsed;
+    const p = smoothstep(time, 0, 820);
+    const fade = smoothstep(time - (returning ? 490 : Math.max(490, ready - began)), 0, 210);
+    if (!returning && p === 1 && fade === 1) {
       // Paint the untransformed layout once before releasing the canvas.
       detail.style.removeProperty("transform");
       detail.style.opacity = "1";
@@ -115,6 +127,8 @@ export function lift(
     detail.style.transform = `translate(${x - toX}px, ${toY - y}px) scale(${width / dest.width})`;
     detail.style.opacity = String(smoothstep(fade, 0, 0.78));
     canvas.style.opacity = String(1 - smoothstep(fade, 0.2, 1));
+    // Hold the final room frame until Astro swaps the document.
+    if (returning && p === 0) return returning.done();
     frame = requestAnimationFrame(draw);
   }
 
@@ -123,5 +137,9 @@ export function lift(
   window.addEventListener("scroll", finish);
   document.addEventListener("astro:before-preparation", finish);
   canvas.addEventListener("webglcontextlost", finish);
+  if (returning) {
+    document.addEventListener("astro:before-swap", finish);
+    returning.signal.addEventListener("abort", finish);
+  }
   draw(began);
 }

@@ -1,0 +1,54 @@
+---
+import Layout from "../../Layout.astro";
+---
+
+<Layout gallery title="World map" back="/">
+  <main class="stage">
+    <section>
+      <h1 class="caption">Cape Town → San Francisco</h1>
+      <div class="frame">
+        <div class="atlas">
+          <img
+            crossorigin="anonymous"
+            src="/atlas.svg"
+            alt="My route from Cape Town via Amsterdam and London to San Francisco. “Travel is fatal to prejudice, bigotry and narrow-mindedness” — Mark Twain"
+            width="1000"
+            height="560"
+          />
+        </div>
+      </div>
+    </section>
+  </main>
+</Layout>
+<style>
+  section {
+    width: min(90vw, 105svh, 1080px);
+  }
+  .frame {
+    /* Match the proportions of the 1.25 × 0.744 frame in the room. */
+    position: relative;
+    cursor: default;
+    background: #222;
+    padding: 3.28% 2.72%;
+    box-shadow: 1px 7px 16px #31291b23;
+  }
+  .frame::before {
+    content: "";
+    position: absolute;
+    inset: 2.016% 1.2%;
+    background: #faf5eb;
+  }
+  .atlas {
+    position: relative;
+  }
+  .atlas img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  @media (max-width: 550px) {
+    section {
+      width: 92vw;
+    }
+  }
+</style>

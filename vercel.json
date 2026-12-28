@@ -5,6 +5,7 @@
   "outputDirectory": "dist",
   "trailingSlash": true,
   "redirects": [
+    { "source": "/travel/:city(cape-town|amsterdam|london|san-francisco)/", "destination": "/travel/", "permanent": false },
     { "source": "/projects/:slug(babka|essai|virtual-mate)/", "destination": "/projects/", "permanent": false }
   ],
   "headers": [

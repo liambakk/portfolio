@@ -47,6 +47,17 @@ export async function start() {
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
   const room = furnish(world, textures);
+  // Reveal the first textured frame, with a limit for stalled image requests.
+  let ready = false;
+  const reveal = () => {
+    ready = true;
+    dirty = true;
+  };
+  const deadline = window.setTimeout(reveal, 3000);
+  textures.manager.onLoad = () => {
+    window.clearTimeout(deadline);
+    reveal();
+  };
   const { objects } = room;
   const titles: Record<string, string> = {
     projects: "Work",
@@ -277,7 +288,33 @@ export async function start() {
     dirty = true;
   });
   document.addEventListener("astro:before-preparation", (event) => {
-    if (!home.isConnected) return;
+    if (!home.isConnected) {
+      const id = Object.keys(paths).find(key => paths[key] === event.from.pathname);
+      if (!id || reduced || event.to.pathname !== "/" || event.to.search || event.info?.openPlayer) return;
+      // Animate the outgoing page with its own styles still in place.
+      const load = event.loader;
+      event.loader = async () => {
+        await load();
+        if (event.signal.aborted || event.defaultPrevented || contextLost) return;
+        await new Promise<void>((done) => {
+          lift(renderer, world, camera, objects[id], home, {
+            signal: event.signal,
+            done,
+            prepare() {
+              mode = "wide";
+              angle = pitch = 0;
+              resize();
+              camera.position.copy(aim);
+              camera.lookAt(goal);
+              camera.updateProjectionMatrix();
+              camera.updateMatrixWorld();
+              room.spin(music.index, music.audio.currentTime, music.playing, 0, true);
+            },
+          });
+        });
+      };
+      return;
+    }
     hint.hidden = true;
     leaving = true;
     event.signal.addEventListener(
@@ -467,7 +504,7 @@ export async function start() {
     room.spin(music.index, music.audio.currentTime, music.playing, dt, paused);
     renderer.render(world, camera);
     if (mode === "notebook") alignNotebookLinks();
-    if (!loading.hidden) loading.hidden = true;
+    if (ready && !loading.hidden) loading.hidden = true;
   }
   requestAnimationFrame(frame);
 }
