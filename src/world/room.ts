@@ -1,4 +1,4 @@
-import { socials } from "./socials";
+import { drawSocial, socials } from "./socials";
 import { addBadge } from "./badge";
 import { email, story, company, drawMetis } from "./about";
 import { prints } from "./prints";
@@ -334,18 +334,9 @@ export function furnish(
           const bounds = line === email ? emailBounds : companyBounds;
           mark(bounds, left - 4, right + 4, y - 22, y + 6);
         });
-        socials.forEach(({ x, y, tilt, ink, sketch }, i) => {
-          c.save();
-          c.translate(x, y);
-          c.rotate(tilt);
-          c.translate(-14, -14);
-          c.lineJoin = "round";
-          c.lineWidth = 1.85;
-          c.stroke(new Path2D(ink));
-          c.globalAlpha = 0.62;
-          c.lineWidth = 0.95;
-          c.stroke(new Path2D(sketch));
-          c.restore();
+        socials.forEach((icon, i) => {
+          const { x, y } = icon;
+          drawSocial(c, icon);
           mark(socialBounds[i], x - 20, x + 20, y - 20, y + 20);
         });
       }
