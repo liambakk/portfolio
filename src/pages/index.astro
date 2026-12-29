@@ -1,6 +1,7 @@
 ---
 import { readFileSync } from "node:fs";
 import { email, story, companyUrl, company } from "../world/about";
+import { socials } from "../world/socials";
 import PlaybackIcon from "../PlaybackIcon.astro";
 import Layout from "../Layout.astro";
 
@@ -27,6 +28,10 @@ const monogram = readFileSync("public/favicon.svg", "utf8");
       rel="noopener"
       aria-label={company + " website"}
     ></a>
+    {socials.map(({ name, url }) => (
+      <a class="social-link" href={url} target="_blank" rel="noopener noreferrer"
+        aria-label={name + " profile (opens in a new tab)"}></a>
+    ))}
     <button class="copy-email" aria-label={"Copy " + email} type="button">
       <span class="pill" role="status">Click to copy</span>
     </button>

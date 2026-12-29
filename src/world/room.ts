@@ -1,3 +1,4 @@
+import { socials } from "./socials";
 import { addBadge } from "./badge";
 import { email, story, company, drawMetis } from "./about";
 import { prints } from "./prints";
@@ -219,6 +220,18 @@ export function furnish(
   box(book, black, 0, 0.003, 0, 0.335, 0.006, 0.232, 0.003);
   const companyBounds = new T.Box3();
   const emailBounds = new T.Box3();
+  const socialBounds = socials.map(() => new T.Box3());
+  function mark(bounds: T.Box3, left: number, right: number, top: number, bottom: number) {
+    // Convert the ink bounds to local coordinates on the curved left page.
+    for (const u of [left, right]) {
+      const t = 1 - u / 384;
+      const h = 0.015 + 0.014 * (1 - t) * (1 - Math.exp(-12 * t));
+      for (const v of [top, bottom])
+        bounds.expandByPoint(
+          new T.Vector3(-0.161 * t, h, 0.221 * (v / 540 - 0.5)),
+        );
+    }
+  }
   // The two page blocks curl up from a shared sewn gutter.
   for (const side of [-1, 1]) {
     const paper = mat("#fff8e6", 0.9);
@@ -319,15 +332,21 @@ export function furnish(
             right = pen;
           } else if (at < 0) return;
           const bounds = line === email ? emailBounds : companyBounds;
-          // Convert the ink bounds to local coordinates on the curved left page.
-          for (const u of [left - 4, right + 4]) {
-            const t = 1 - u / 384;
-            const h = 0.015 + 0.014 * (1 - t) * (1 - Math.exp(-12 * t));
-            for (const v of [y - 22, y + 6])
-              bounds.expandByPoint(
-                new T.Vector3(-0.161 * t, h, 0.221 * (v / 540 - 0.5)),
-              );
-          }
+          mark(bounds, left - 4, right + 4, y - 22, y + 6);
+        });
+        socials.forEach(({ x, y, tilt, ink, sketch }, i) => {
+          c.save();
+          c.translate(x, y);
+          c.rotate(tilt);
+          c.translate(-14, -14);
+          c.lineJoin = "round";
+          c.lineWidth = 1.85;
+          c.stroke(new Path2D(ink));
+          c.globalAlpha = 0.62;
+          c.lineWidth = 0.95;
+          c.stroke(new Path2D(sketch));
+          c.restore();
+          mark(socialBounds[i], x - 20, x + 20, y - 20, y + 20);
         });
       }
     });
@@ -529,6 +548,7 @@ export function furnish(
     objects,
     companyBounds,
     emailBounds,
+    socialBounds,
     spin,
     cool,
   };

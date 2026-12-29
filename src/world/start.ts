@@ -99,6 +99,7 @@ export async function start() {
     () => change("wide"),
   );
   const companyLink = q(".company-link");
+  const socialLinks = document.querySelectorAll<HTMLElement>(".social-link");
   const copyEmail = q(".copy-email");
   const feedback = q(".copy-email span");
   let resetCopy: number | undefined;
@@ -123,16 +124,21 @@ export async function start() {
       .multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
       .multiply(objects.notebook.matrixWorld);
     alignLink(companyLink, room.companyBounds);
+    // Keep adjacent touch areas separate when the page shrinks in landscape.
+    socialLinks.forEach((link, i) => alignLink(link, room.socialBounds[i], true));
     alignLink(copyEmail, room.emailBounds);
   }
-  function alignLink(link: HTMLElement, bounds: T.Box3) {
+  function alignLink(link: HTMLElement, bounds: T.Box3, social = false) {
     projectedLink.copy(bounds).applyMatrix4(projection);
     const { min, max } = projectedLink;
+    const width = ((max.x - min.x) * innerWidth) / 2;
+    const height = ((max.y - min.y) * innerHeight) / 2;
+    const minSize = social ? T.MathUtils.clamp(width * 1.24, 24, 44) : 44;
     Object.assign(link.style, {
       left: ((min.x + max.x + 2) * innerWidth) / 4 + "px",
       top: ((2 - min.y - max.y) * innerHeight) / 4 + "px",
-      width: Math.max(44, ((max.x - min.x) * innerWidth) / 2) + "px",
-      height: Math.max(38, ((max.y - min.y) * innerHeight) / 2) + "px",
+      width: Math.max(minSize, width) + "px",
+      height: Math.max(height, social ? Math.min(minSize, height * 1.16) : Math.min(38, height * 1.35)) + "px",
     });
   }
   const buttons = ["wide", "desk", "music", "rack", "notebook"];
